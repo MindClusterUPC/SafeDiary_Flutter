@@ -2,11 +2,11 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
-import '../core/api_client.dart';
-import '../core/agenda_time.dart';
-import '../data/clinical_repository.dart';
-import '../data/session_store.dart';
-import '../domain/models.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/infrastructure/repositories/clinical_repository.dart';
+import 'package:safediary_clinical/shared/infrastructure/storage/session_store.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 class ClinicalController extends ChangeNotifier {
   ClinicalController({required this.repository, required this.sessions}) {

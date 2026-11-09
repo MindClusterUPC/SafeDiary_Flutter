@@ -3,12 +3,12 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../application/clinical_controller.dart';
-import '../../core/api_client.dart';
-import '../../core/agenda_time.dart';
-import '../../domain/models.dart';
-import '../theme.dart';
-import '../widgets/components.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
 
 class AppointmentScreen extends StatefulWidget {
   const AppointmentScreen({

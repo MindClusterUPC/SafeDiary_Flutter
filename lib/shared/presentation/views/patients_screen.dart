@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
-import '../../application/clinical_controller.dart';
-import '../../core/agenda_time.dart';
-import '../theme.dart';
-import '../widgets/components.dart';
-import 'chat_screen.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key, required this.controller});

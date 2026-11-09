@@ -4,11 +4,11 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
-import 'package:safediary_clinical/application/clinical_controller.dart';
-import 'package:safediary_clinical/core/api_client.dart';
-import 'package:safediary_clinical/core/agenda_time.dart';
-import 'package:safediary_clinical/data/clinical_repository.dart';
-import 'package:safediary_clinical/domain/models.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/infrastructure/repositories/clinical_repository.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 import 'fixtures.dart';
 

@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
 
-import '../../application/clinical_controller.dart';
-import '../theme.dart';
-import '../widgets/components.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
 
 class AuthScreen extends StatefulWidget {
   const AuthScreen({super.key, required this.controller});

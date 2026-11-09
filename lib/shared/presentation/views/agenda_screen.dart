@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 
-import '../../application/clinical_controller.dart';
-import '../../core/agenda_time.dart';
-import '../../domain/models.dart';
-import '../theme.dart';
-import '../widgets/components.dart';
-import 'appointment_screen.dart';
-import 'availability_screen.dart';
-import 'chat_screen.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/views/appointment_screen.dart';
+import 'package:safediary_clinical/shared/presentation/views/availability_screen.dart';
+import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
 
 class AgendaScreen extends StatelessWidget {
   const AgendaScreen({super.key, required this.controller});

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 
-import '../../core/api_client.dart';
-import '../../core/agenda_time.dart';
-import '../../domain/models.dart';
-import '../theme.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class ClinicalCard extends StatelessWidget {
   const ClinicalCard({

@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:safediary_clinical/main.dart';
-import 'package:safediary_clinical/presentation/screens/chat_screen.dart';
-import 'package:safediary_clinical/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 import 'fixtures.dart';
 

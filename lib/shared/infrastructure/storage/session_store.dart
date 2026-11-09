@@ -2,7 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-import '../domain/models.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 abstract interface class SessionStore {
   Future<UserSession?> read();

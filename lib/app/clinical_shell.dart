@@ -2,13 +2,13 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import '../../application/clinical_controller.dart';
-import '../theme.dart';
-import '../widgets/components.dart';
-import 'agenda_screen.dart';
-import 'patients_screen.dart';
-import 'payments_screen.dart';
-import 'profile_screen.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/views/agenda_screen.dart';
+import 'package:safediary_clinical/shared/presentation/views/patients_screen.dart';
+import 'package:safediary_clinical/shared/presentation/views/payments_screen.dart';
+import 'package:safediary_clinical/shared/presentation/views/profile_screen.dart';
 
 class ClinicalShell extends StatefulWidget {
   const ClinicalShell({super.key, required this.controller});
