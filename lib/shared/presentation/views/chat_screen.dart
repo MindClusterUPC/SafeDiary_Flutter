@@ -1,3 +1,6 @@
+import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -7,8 +10,8 @@ import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
-import 'package:safediary_clinical/shared/presentation/views/proposal_screen.dart';
-import 'package:safediary_clinical/shared/presentation/views/appointment_screen.dart';
+import 'package:safediary_clinical/agenda/presentation/views/proposal_screen.dart';
+import 'package:safediary_clinical/agenda/presentation/views/appointment_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
@@ -146,7 +149,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final related = c.forContact(_request.id);
+    final related = c.agenda.forContact(_request.id);
     final proposal = related.where((a) => a.status == 'REQUESTED').firstOrNull;
     final booked = related
         .where((a) => a.status == 'HELD' || a.confirmed)

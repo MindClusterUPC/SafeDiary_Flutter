@@ -1,3 +1,5 @@
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -30,7 +32,7 @@ class _AppointmentScreenState extends State<AppointmentScreen>
   Timer? _timer;
   DateTime _now = DateTime.now();
   Appointment get _appointment =>
-      widget.controller.appointments
+      widget.controller.agenda.appointments
           .where((a) => a.id == widget.appointment.id)
           .firstOrNull ??
       widget.appointment;
@@ -63,7 +65,7 @@ class _AppointmentScreenState extends State<AppointmentScreen>
       _error = null;
     });
     try {
-      final result = await widget.controller.repository.session(
+      final result = await widget.controller.agenda.repository.session(
         _appointment.id,
       );
       if (mounted) setState(() => _session = result);
@@ -83,7 +85,9 @@ class _AppointmentScreenState extends State<AppointmentScreen>
   Future<void> _join() async {
     setState(() => _working = true);
     try {
-      final session = await widget.controller.repository.join(_appointment.id);
+      final session = await widget.controller.agenda.repository.join(
+        _appointment.id,
+      );
       if (!mounted) return;
       setState(() => _session = session);
       final uri = Uri.tryParse(session.joinUrl ?? '');
@@ -116,7 +120,7 @@ class _AppointmentScreenState extends State<AppointmentScreen>
     if (!mounted) return;
     setState(() => _working = true);
     try {
-      await widget.controller.repository.cancel(_appointment.id);
+      await widget.controller.agenda.repository.cancel(_appointment.id);
       await widget.controller.refresh();
       if (mounted) {
         showMessage(context, 'Cita cancelada.');
@@ -347,7 +351,7 @@ class _CloseSessionScreenState extends State<CloseSessionScreen> {
     if (!mounted) return;
     setState(() => _working = true);
     try {
-      await widget.controller.repository.close(
+      await widget.controller.agenda.repository.close(
         widget.appointment.id,
         _outcome!,
       );
@@ -526,7 +530,7 @@ class _AuthorizedSummaryScreenState extends State<AuthorizedSummaryScreen>
       _error = null;
     });
     try {
-      final result = await widget.controller.repository.summary(
+      final result = await widget.controller.agenda.repository.summary(
         widget.appointment.id,
       );
       if (mounted) setState(() => _summary = result);

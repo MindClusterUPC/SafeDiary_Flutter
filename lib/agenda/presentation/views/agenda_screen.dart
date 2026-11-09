@@ -1,3 +1,5 @@
+import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:flutter/material.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
@@ -5,8 +7,8 @@ import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
-import 'package:safediary_clinical/shared/presentation/views/appointment_screen.dart';
-import 'package:safediary_clinical/shared/presentation/views/availability_screen.dart';
+import 'package:safediary_clinical/agenda/presentation/views/appointment_screen.dart';
+import 'package:safediary_clinical/agenda/presentation/views/availability_screen.dart';
 import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
 
 class AgendaScreen extends StatelessWidget {
@@ -15,21 +17,21 @@ class AgendaScreen extends StatelessWidget {
   Future<void> _pickDate(BuildContext context) async {
     final date = await showDatePicker(
       context: context,
-      initialDate: controller.selectedDay,
+      initialDate: controller.agenda.selectedDay,
       firstDate: limaToday().subtract(const Duration(days: 365)),
       lastDate: limaToday().add(const Duration(days: 365)),
     );
-    if (date != null) await controller.selectDay(date);
+    if (date != null) await controller.agenda.selectDay(date);
   }
 
   @override
   Widget build(BuildContext context) {
-    final date = controller.selectedDay;
+    final date = controller.agenda.selectedDay;
     final monday = date.subtract(Duration(days: date.weekday - 1));
-    final appointments = controller.dayAppointments;
+    final appointments = controller.agenda.dayAppointments;
     final confirmed = appointments.where((a) => a.confirmed).toList();
     final upcoming =
-        controller.appointments
+        controller.agenda.appointments
             .where((a) => a.confirmed && a.end.isAfter(DateTime.now()))
             .toList()
           ..sort((a, b) => a.start.compareTo(b.start));
@@ -63,7 +65,7 @@ class AgendaScreen extends StatelessWidget {
             children: List.generate(7, (index) {
               final day = monday.add(Duration(days: index));
               final active = isoDay(day) == isoDay(date);
-              final hasAppointments = controller.appointments.any(
+              final hasAppointments = controller.agenda.appointments.any(
                 (a) => sameLimaDay(a.start, day),
               );
               return Expanded(
@@ -74,7 +76,7 @@ class AgendaScreen extends StatelessWidget {
                     label: fullDay(day),
                     child: InkWell(
                       borderRadius: BorderRadius.circular(16),
-                      onTap: () => controller.selectDay(day),
+                      onTap: () => controller.agenda.selectDay(day),
                       child: Container(
                         padding: const EdgeInsets.symmetric(vertical: 12),
                         decoration: BoxDecoration(

@@ -105,6 +105,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           ...filtered.map((request) {
             final upcoming =
                 c
+                    .agenda
                     .forContact(request.id)
                     .where((a) => a.confirmed && a.end.isAfter(DateTime.now()))
                     .toList()

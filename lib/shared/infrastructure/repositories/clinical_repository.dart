@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
@@ -40,25 +41,6 @@ class ClinicalRepository {
     await api.request('GET', '/api/v1/contact-requests'),
     ContactRequest.fromJson,
   );
-  Future<List<Appointment>> agenda(DateTime from, DateTime to) async => _list(
-    await api.request(
-      'GET',
-      '/api/v1/schedule/agenda',
-      query: {
-        'from': from.toUtc().toIso8601String(),
-        'to': to.toUtc().toIso8601String(),
-      },
-    ),
-    Appointment.fromJson,
-  );
-  Future<List<BookableSlot>> slots(int clinician, DateTime day) async => _list(
-    await api.request(
-      'GET',
-      '/api/v1/schedule/clinicians/$clinician/slots',
-      query: {'date': isoDay(day)},
-    ),
-    BookableSlot.fromJson,
-  );
   Future<List<CoordinationMessage>> messages(int contact) async => _list(
     await api.request('GET', '/api/v1/contact-requests/$contact/messages'),
     CoordinationMessage.fromJson,
@@ -79,53 +61,6 @@ class ClinicalRepository {
     );
   }
 
-  Future<Appointment> propose(int contact, DateTime start) async =>
-      Appointment.fromJson(
-        await api.request(
-          'POST',
-          '/api/v1/schedule/proposals',
-          body: {
-            'contactRequestId': contact,
-            'startsAt': start.toUtc().toIso8601String(),
-          },
-        ) as Json,
-      );
-  Future<void> saveAvailability(List<Json> windows) async {
-    await api.request('PUT', '/api/v1/schedule/availability', body: windows);
-  }
-
-  Future<void> cancel(int appointment) async {
-    await api.request('POST', '/api/v1/appointments/$appointment/cancellation');
-  }
-
-  Future<ClinicalSession?> session(int appointment) async {
-    try {
-      return ClinicalSession.fromJson(
-        await api.request('GET', '/api/v1/appointments/$appointment/session')
-            as Json,
-      );
-    } on ApiException catch (e) {
-      if (e.status == 404) return null;
-      rethrow;
-    }
-  }
-
-  Future<ClinicalSession> join(int id) async => ClinicalSession.fromJson(
-    await api.request('POST', '/api/v1/appointments/$id/session/access')
-        as Json,
-  );
-  Future<ClinicalSession> close(int id, String outcome) async =>
-      ClinicalSession.fromJson(
-        await api.request(
-          'POST',
-          '/api/v1/appointments/$id/session/closure',
-          body: {'outcome': outcome},
-        ) as Json,
-      );
-  Future<AuthorizedSummary> summary(int id) async => AuthorizedSummary.fromJson(
-    await api.request('GET', '/api/v1/appointments/$id/authorized-summary')
-        as Json,
-  );
   Future<ProfessionalProfile> saveProfile(Json payload, {int? id}) async =>
       ProfessionalProfile.fromJson(
         await api.request(

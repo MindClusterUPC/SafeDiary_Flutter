@@ -1,3 +1,8 @@
+import 'package:safediary_clinical/shared/application/account_scope.dart';
+import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
+import 'package:safediary_clinical/agenda/presentation/viewmodels/agenda_view_model.dart';
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
@@ -10,6 +15,11 @@ import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 class ClinicalController extends ChangeNotifier {
   ClinicalController({required this.repository, required this.sessions}) {
+    agenda = AgendaViewModel(
+      repository: RestAgendaRepository(repository.api),
+      scope: scope,
+    );
+    agenda.addListener(notifyListeners);
     repository.api.onUnauthorized = () {
       unawaited(signOut(reason: 'Tu sesión venció. Inicia sesión de nuevo.'));
     };
@@ -19,15 +29,15 @@ class ClinicalController extends ChangeNotifier {
   UserSession? user;
   ProfessionalProfile? profile;
   List<ContactRequest> contacts = [];
-  List<Appointment> appointments = [];
+  late final AgendaViewModel agenda;
   ConnectedAccount? account;
   bool restoring = true,
       authenticating = false,
       loading = false,
       profileMissing = false;
   String? authError, loadError, accountError;
-  int sessionRevision = 0;
-  DateTime selectedDay = limaToday();
+  final scope = AccountScope();
+  int get sessionRevision => scope.revision;
   DateTime? refreshedAt;
   bool _disposed = false;
   @override
@@ -41,7 +51,7 @@ class ClinicalController extends ChangeNotifier {
       if (session != null && !session.expired) {
         user = session;
         repository.api.token = session.token;
-        sessionRevision++;
+        scope.bind(user?.accountId);
       } else if (session != null) {
         await sessions.clear();
         authError = 'Tu sesión venció. Inicia sesión de nuevo.';
@@ -78,7 +88,7 @@ class ClinicalController extends ChangeNotifier {
       await sessions.write(session);
       user = session;
       repository.api.token = session.token;
-      sessionRevision++;
+      scope.bind(user?.accountId);
       authenticating = false;
       notifyListeners();
       await refresh();
@@ -100,18 +110,17 @@ class ClinicalController extends ChangeNotifier {
   Future<void> signOut({String? reason}) async {
     if (user == null && authenticating) return;
     repository.api.token = null;
+    scope.bind(null);
     user = null;
     profile = null;
     contacts = [];
-    appointments = [];
+    agenda.clear();
     account = null;
     profileMissing = false;
     loading = false;
     loadError = null;
     accountError = null;
     refreshedAt = null;
-    selectedDay = limaToday();
-    sessionRevision++;
     authError = reason;
     authenticating = true;
     notifyListeners();
@@ -142,20 +151,15 @@ class ClinicalController extends ChangeNotifier {
       profile = own;
       profileMissing = own == null;
       if (own != null) {
-        final center = selectedDay;
-        final from = center.subtract(const Duration(days: 15));
-        final to = from.add(const Duration(days: 61));
-        // Keep partial data from the same account when an individual service is unavailable.
         final results = await Future.wait<dynamic>([
           repository.contacts(),
-          repository.agenda(limaInstant(from), limaInstant(to)),
+          agenda.refresh(),
         ]);
         if (revision != sessionRevision) return;
         contacts = results[0] as List<ContactRequest>;
-        appointments = results[1] as List<Appointment>;
       } else {
         contacts = [];
-        appointments = [];
+        agenda.clear();
       }
       loadError = null;
       refreshedAt = DateTime.now();
@@ -196,20 +200,8 @@ class ClinicalController extends ChangeNotifier {
     }
   }
 
-  Future<void> selectDay(DateTime value) async {
-    selectedDay = DateTime(value.year, value.month, value.day);
-    notifyListeners();
-    await refresh(silent: true);
-  }
-
   List<ContactRequest> get pending =>
       contacts.where((r) => r.status == 'PENDING').toList();
-  List<Appointment> get dayAppointments =>
-      appointments.where((a) => sameLimaDay(a.start, selectedDay)).toList()
-        ..sort((a, b) => a.start.compareTo(b.start));
-  List<Appointment> forContact(int id) =>
-      appointments.where((a) => a.contactId == id).toList()
-        ..sort((a, b) => b.id.compareTo(a.id));
   ContactRequest? contactById(int id) {
     for (final r in contacts) {
       if (r.id == id) return r;
@@ -220,6 +212,7 @@ class ClinicalController extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    agenda.dispose();
     repository.api.onUnauthorized = null;
     repository.api.dispose();
     super.dispose();

@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:flutter/material.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
@@ -41,7 +42,10 @@ class _ProposalScreenState extends State<ProposalScreen> {
       _selected = null;
     });
     try {
-      final slots = await widget.controller.repository.slots(clinician, _day);
+      final slots = await widget.controller.agenda.repository.slots(
+        clinician,
+        _day,
+      );
       if (mounted && id == _loadId) setState(() => _slots = slots);
     } catch (e) {
       if (mounted && id == _loadId) {
@@ -69,7 +73,7 @@ class _ProposalScreenState extends State<ProposalScreen> {
     if (!mounted) return;
     setState(() => _working = true);
     try {
-      final appointment = await widget.controller.repository.propose(
+      final appointment = await widget.controller.agenda.repository.propose(
         widget.request.id,
         slot.start,
       );

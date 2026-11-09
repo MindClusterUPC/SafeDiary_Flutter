@@ -1,3 +1,7 @@
+import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
+
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+
 import 'dart:async';
 import 'dart:convert';
 
@@ -52,7 +56,7 @@ void main() {
           return jsonResponse(appointmentJson());
         }),
       )..token = 'a.b.c';
-      await ClinicalRepository(api)
+      await RestAgendaRepository(api)
           .propose(12, limaInstant(DateTime(2026, 11, 13), 11));
       expect(sent.url.path, '/api/v1/schedule/proposals');
       expect(sent.headers['Authorization'], 'Bearer a.b.c');
@@ -78,7 +82,7 @@ void main() {
           return jsonResponse([]);
         }),
       )..token = 'a.b.c';
-      await ClinicalRepository(api).saveAvailability(windows);
+      await RestAgendaRepository(api).saveAvailability(windows);
       api.dispose();
     },
   );
@@ -112,6 +116,7 @@ void main() {
       sessions: sessions,
     );
     controller.user = fixtureSession();
+    controller.scope.bind(controller.user!.accountId);
     api.token = controller.user!.token;
     controller.profile = ProfessionalProfile.fromJson(profileJson);
     controller.contacts = [ContactRequest.fromJson(contactJson)];

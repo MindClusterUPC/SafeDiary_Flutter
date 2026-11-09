@@ -1,3 +1,5 @@
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -116,10 +118,11 @@ ClinicalController fixtureController({bool signedIn = true}) {
   controller.restoring = false;
   if (signedIn) {
     controller.user = fixtureSession();
+    controller.scope.bind(controller.user!.accountId);
     api.token = controller.user!.token;
     controller.profile = ProfessionalProfile.fromJson(profileJson);
     controller.contacts = [ContactRequest.fromJson(contactJson)];
-    controller.appointments = [Appointment.fromJson(appointmentJson())];
+    controller.agenda.appointments = [Appointment.fromJson(appointmentJson())];
   }
   return controller;
 }

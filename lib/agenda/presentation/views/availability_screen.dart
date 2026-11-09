@@ -76,7 +76,7 @@ class _AvailabilityScreenState extends State<AvailabilityScreen> {
     if (!mounted) return;
     setState(() => _working = true);
     try {
-      await widget.controller.repository.saveAvailability(_windows);
+      await widget.controller.agenda.repository.saveAvailability(_windows);
       await widget.controller.refresh();
       if (mounted) {
         showMessage(context, 'Disponibilidad guardada.');
