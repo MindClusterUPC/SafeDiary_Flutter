@@ -17,7 +17,7 @@ El ID de cuenta IAM y el ID de ficha de Clinician Directory son distintos.
 | Aceptar / rechazar contacto | `PATCH /api/v1/contact-requests/{id}/decision` |
 | Chat | `GET / POST /api/v1/contact-requests/{id}/messages` |
 | Agenda | `GET /api/v1/schedule/agenda?from=...&to=...` |
-| Horarios de un día | `GET /api/v1/schedule/clinicians/{id}/slots?date=yyyy-MM-dd` |
+| Horarios de un día | `GET /api/v1/schedule/clinicians/{id}/slots?date=yyyy-MM-dd&stepMinutes=1` |
 | Reemplazar disponibilidad semanal | `PUT /api/v1/schedule/availability`, cuerpo array |
 | Proponer horario | `POST /api/v1/schedule/proposals` |
 | Cancelar cita | `POST /api/v1/appointments/{id}/cancellation` |
@@ -55,6 +55,24 @@ si el envío falla. Las respuestas de una sesión anterior se descartan.
 - El resumen se consulta a demanda, no se guarda en disco, se elimina al pasar a
   segundo plano y se vuelve a validar al regresar. No equivale a acceso al diario.
 - La app no invoca el simulador de pagos ni aprueba reservas por el paciente.
+
+El selector admite horas y minutos, ofrece sugerencias cada 15 minutos y
+actualiza la disponibilidad mientras está visible. Los rangos reservados o
+confirmados se muestran bloqueados. El backend vuelve a comprobar cruces al
+proponer y al aceptar, bajo el bloqueo de la agenda del especialista.
+
+Temporalmente, `care-scheduling.payment-bypass.enabled=true` en `dev` permite
+confirmar la cita cuando el paciente acepta, sin solicitar un cobro. La referencia
+`dev-bypass-<id>` identifica estas pruebas y la UI no las presenta como pagadas.
+No se permite el salto con un perfil `prod`, incluso si se configura la bandera.
+Para probar el flujo normal localmente, definir
+`CARE_SCHEDULING_PAYMENT_BYPASS_ENABLED=false` al iniciar el backend.
+
+El detalle de sesión incluye `clinicianJoinedAt`: el acceso del paciente por sí
+solo no habilita al psicólogo a completar la atención. El cierre normal requiere
+sesión en curso y acceso previo del psicólogo. Si este no ingresó, únicamente
+puede registrar una atención no realizada después del fin programado; nunca
+marcarla como completada. Las mismas condiciones se validan en el backend.
 
 ## Referencias de diseño
 

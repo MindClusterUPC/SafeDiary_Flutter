@@ -14,11 +14,15 @@ class Appointment {
     this.accessOpens,
     this.accessCloses,
     this.holdExpires,
+    this.paymentReference,
   });
   final int id, contactId, patientId, clinicianId;
   final DateTime start, end;
   final DateTime? accessOpens, accessCloses, holdExpires;
   final String status, currency;
+  final String? paymentReference;
+  bool get paymentBypassed =>
+      paymentReference?.startsWith('dev-bypass-') == true;
   final double amount;
   int get minutes => end.difference(start).inMinutes;
   bool get confirmed => status == 'CONFIRMED';
@@ -28,6 +32,26 @@ class Appointment {
       accessCloses != null &&
       !now.isBefore(accessOpens!) &&
       !now.isAfter(accessCloses!);
+  bool canCloseAttention(ClinicalSession? session) =>
+      confirmed &&
+      session?.status == 'IN_PROGRESS' &&
+      session?.clinicianJoinedAt != null;
+  bool canRecordUnperformed(ClinicalSession? session, DateTime now) =>
+      confirmed &&
+      session != null &&
+      ['SCHEDULED', 'IN_PROGRESS'].contains(session.status) &&
+      session.clinicianJoinedAt == null &&
+      !now.isBefore(end);
+  bool canRecordOutcome(
+    String outcome,
+    ClinicalSession? session,
+    DateTime now,
+  ) => switch (outcome) {
+    'COMPLETED' => canCloseAttention(session),
+    'NO_SHOW' || 'NOT_HELD' =>
+      canCloseAttention(session) || canRecordUnperformed(session, now),
+    _ => false,
+  };
   factory Appointment.fromJson(Json j) => Appointment(
     id: asInt(j['id']),
     contactId: asInt(j['contactRequestId']),
@@ -41,6 +65,7 @@ class Appointment {
     accessOpens: asDate(j['accessOpensAt']),
     accessCloses: asDate(j['accessClosesAt']),
     holdExpires: asDate(j['holdExpiresAt']),
+    paymentReference: j['paymentReference'] as String?,
   );
 }
 
@@ -62,10 +87,12 @@ class ClinicalSession {
     this.startedAt,
     this.endedAt,
     this.minutes,
-    this.joinUrl,
-  );
+    this.joinUrl, {
+    this.clinicianJoinedAt,
+  });
   final String status;
   final DateTime? startedAt, endedAt;
+  final DateTime? clinicianJoinedAt;
   final int minutes;
   final String? joinUrl;
   factory ClinicalSession.fromJson(Json j) => ClinicalSession(
@@ -74,6 +101,7 @@ class ClinicalSession {
     asDate(j['endedAt']),
     asInt(j['attendedMinutes']),
     j['joinUrl'] as String?,
+    clinicianJoinedAt: asDate(j['clinicianJoinedAt']),
   );
 }
 

@@ -51,7 +51,9 @@ release configurar una clave de firma de producción propia.
   aceptación/rechazo y chat de coordinación con borrador, teclado y consulta
   periódica mientras la pantalla está visible.
 - **Propuestas:** horarios libres del servidor, validación de conflicto y envío
-  al paciente. Aceptación y pago se realizan desde el flujo del paciente.
+  al paciente, con hora y minutos elegibles dentro de la disponibilidad. Al
+  aceptar, el servidor bloquea todos los rangos solapados. En el entorno local
+  `dev` la cita se confirma sin cobro; fuera de pruebas conserva el flujo de pago.
 - **Atención:** detalle de cita, acceso a la videollamada dentro de su ventana,
   cierre operativo y lectura de resumen solo con consentimiento vigente.
 - **Pagos:** estado y onboarding Stripe Connect, tarifa pública real y edición

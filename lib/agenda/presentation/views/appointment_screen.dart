@@ -213,6 +213,12 @@ class _AppointmentScreenState extends State<AppointmentScreen>
           ),
           const SizedBox(height: 20),
           if (_loading) const LinearProgressIndicator(),
+          if (a.paymentBypassed) ...[
+            const Notice(
+              'Prueba local: el pago fue omitido. No se realizó ningún cobro.',
+            ),
+            const SizedBox(height: 16),
+          ],
           if (_error != null) ...[
             Notice(_error!, error: true),
             TextButton(onPressed: _load, child: const Text('Reintentar')),
@@ -228,7 +234,11 @@ class _AppointmentScreenState extends State<AppointmentScreen>
                     style: Theme.of(context).textTheme.titleMedium,
                   ),
                   const SizedBox(height: 10),
-                  StatusBadge.forStatus(_session!.status),
+                  if (_session!.status == 'IN_PROGRESS' &&
+                      _session!.clinicianJoinedAt == null)
+                    const StatusBadge('Pendiente de tu ingreso')
+                  else
+                    StatusBadge.forStatus(_session!.status),
                   if (_session!.startedAt != null)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -258,14 +268,20 @@ class _AppointmentScreenState extends State<AppointmentScreen>
               label: Text(
                 _working
                     ? 'Abriendo…'
-                    : _session?.status == 'IN_PROGRESS'
+                    : _session?.clinicianJoinedAt != null
                     ? 'Volver a la sesión'
                     : 'Entrar a la videollamada',
               ),
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              onPressed: _working
+              key: const Key('close-attention'),
+              onPressed:
+                  _working ||
+                      _loading ||
+                      _error != null ||
+                      !(a.canCloseAttention(_session) ||
+                          a.canRecordUnperformed(_session, _now))
                   ? null
                   : () async {
                       await Navigator.push(
@@ -284,8 +300,25 @@ class _AppointmentScreenState extends State<AppointmentScreen>
                       }
                     },
               icon: const Icon(Icons.task_alt_outlined),
-              label: const Text('Cerrar la atención'),
+              label: Text(
+                a.canRecordUnperformed(_session, _now)
+                    ? 'Registrar atención no realizada'
+                    : 'Cerrar la atención',
+              ),
             ),
+            if (_session != null &&
+                _session!.clinicianJoinedAt == null &&
+                _now.isBefore(a.end))
+              const Padding(
+                padding: EdgeInsets.only(top: 10),
+                child: Text(
+                  'El cierre se habilita después de acceder como psicólogo. Si la consulta no se realiza, podrás registrarlo al terminar su horario.',
+                  style: TextStyle(
+                    fontSize: 12,
+                    color: ClinicalColors.secondary,
+                  ),
+                ),
+              ),
           ],
           if (['CONFIRMED', 'COMPLETED'].contains(a.status)) ...[
             const SizedBox(height: 14),
@@ -338,6 +371,14 @@ class _CloseSessionScreenState extends State<CloseSessionScreen> {
   String? _outcome;
   bool _working = false;
   Future<void> _close() async {
+    if (_outcome == null ||
+        !widget.appointment.canRecordOutcome(
+          _outcome!,
+          widget.session,
+          DateTime.now(),
+        )) {
+      return;
+    }
     if (!await confirmAction(
       context,
       '¿Cerrar la atención?',
@@ -367,19 +408,32 @@ class _CloseSessionScreenState extends State<CloseSessionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final canComplete = widget.session?.status == 'IN_PROGRESS';
+    final canComplete = widget.appointment.canCloseAttention(widget.session);
+    final canRecord =
+        canComplete ||
+        widget.appointment.canRecordUnperformed(widget.session, DateTime.now());
     return PageScaffold(
-      title: 'Cerrar la atención',
+      title: canComplete
+          ? 'Cerrar la atención'
+          : 'Registrar atención no realizada',
       bottom: FilledButton.icon(
-        onPressed: _outcome == null || _working ? null : _close,
+        onPressed: _outcome == null || _working || !canRecord ? null : _close,
         icon: const Icon(Icons.task_alt),
-        label: Text(_working ? 'Guardando…' : 'Cerrar la atención'),
+        label: Text(
+          _working
+              ? 'Guardando…'
+              : canComplete
+              ? 'Cerrar la atención'
+              : 'Guardar resultado',
+        ),
       ),
       child: ListView(
         padding: const EdgeInsets.all(18),
         children: [
-          const ClinicalHeading(
-            'Cierra este espacio con cuidado',
+          ClinicalHeading(
+            canComplete
+                ? 'Cierra este espacio con cuidado'
+                : 'Registra lo que ocurrió',
             'Registra únicamente el resultado operativo de la cita.',
           ),
           const SizedBox(height: 22),
@@ -430,7 +484,12 @@ class _CloseSessionScreenState extends State<CloseSessionScreen> {
             ),
           ].map((option) {
             final disabled =
-                _working || option.$1 == 'COMPLETED' && !canComplete;
+                _working ||
+                !widget.appointment.canRecordOutcome(
+                  option.$1,
+                  widget.session,
+                  DateTime.now(),
+                );
             return Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Card(
