@@ -107,10 +107,13 @@ http.Response fixtureResponse(http.Request request) =>
       }),
       _ => jsonResponse({'code': 'NOT_FOUND'}, 404),
     };
-ClinicalController fixtureController({bool signedIn = true}) {
+ClinicalController fixtureController({
+  bool signedIn = true,
+  http.Client? client,
+}) {
   final api = ApiClient(
     baseUrl: 'http://localhost:8080',
-    client: MockClient((r) async => fixtureResponse(r)),
+    client: client ?? MockClient((r) async => fixtureResponse(r)),
   );
   final controller = ClinicalController(
     repository: ProfessionalAccessRepository(api),

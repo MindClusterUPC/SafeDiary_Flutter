@@ -27,7 +27,7 @@ class RestAgendaRepository implements AgendaRepository {
     await api.request(
       'GET',
       '/api/v1/schedule/clinicians/$clinician/slots',
-      query: {'date': isoDay(day)},
+      query: {'date': isoDay(day), 'stepMinutes': '1'},
     ),
     BookableSlot.fromJson,
   );

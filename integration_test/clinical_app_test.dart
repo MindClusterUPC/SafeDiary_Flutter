@@ -4,6 +4,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
+import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/main.dart' as app;
 
 void main() {
@@ -65,6 +67,52 @@ void main() {
     await waitFor(find.text('Tu agenda, en calma'));
     await tester.pumpAndSettle();
     await capture('01-agenda');
+    final c = application.controller;
+    final candidate = c.patients.contacts
+        .where(
+          (r) =>
+              r.isOpen &&
+              !c.agenda
+                  .forContact(r.id)
+                  .any((a) => a.confirmed || a.status == 'HELD'),
+        )
+        .firstOrNull;
+    DateTime? availableDay;
+    if (candidate != null && c.profile != null) {
+      for (var days = 1; days <= 7; days++) {
+        final day = limaToday().add(Duration(days: days));
+        final slots = await c.agenda.repository.slots(c.profile!.id, day);
+        if (slots.any((s) => s.free)) {
+          availableDay = day;
+          break;
+        }
+      }
+    }
+    if (candidate != null && availableDay != null) {
+      await c.agenda.selectDay(availableDay);
+      final navigator = tester.state<NavigatorState>(
+        find.byType(Navigator).first,
+      );
+      navigator.push(
+        MaterialPageRoute<void>(
+          builder: (_) => ChatScreen(controller: c, request: candidate),
+        ),
+      );
+      await waitFor(find.byKey(const Key('chat-propose')));
+      await capture('06-chat-composer');
+      await tester.tap(find.byKey(const Key('chat-propose')));
+      await waitFor(find.byKey(const Key('choose-time')));
+      await capture('07-flexible-slots');
+      await tester.tap(find.byKey(const Key('choose-time')));
+      await tester.pumpAndSettle();
+      await capture('08-time-picker');
+      await tester.tap(find.text('Cancelar'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+    }
     await tester.tap(find.text('Pacientes').last);
     await tester.pumpAndSettle();
     expect(find.text('Pacientes y solicitudes'), findsOneWidget);
