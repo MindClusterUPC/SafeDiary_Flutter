@@ -329,39 +329,6 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ],
-                  if (_request.isOpen && booked == null) ...[
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
-                        onPressed:
-                            _working ||
-                                c.profile?.approved != true ||
-                                c.profile?.published != true
-                            ? null
-                            : () async {
-                                await Navigator.push(
-                                  context,
-                                  MaterialPageRoute<Appointment>(
-                                    builder: (_) => ProposalScreen(
-                                      controller: c,
-                                      request: _request,
-                                    ),
-                                  ),
-                                );
-                                if (mounted) {
-                                  _load(silent: true, forceScroll: true);
-                                }
-                              },
-                        icon: const Icon(Icons.event_available_outlined),
-                        label: Text(
-                          proposal == null
-                              ? 'Proponer horario'
-                              : 'Proponer otro horario',
-                        ),
-                      ),
-                    ),
-                  ],
                   if (!_request.isOpen)
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
@@ -380,47 +347,89 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                   border: Border(top: BorderSide(color: ClinicalColors.border)),
                 ),
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('chat-message'),
-                        controller: _message,
-                        enabled: !_working,
-                        maxLines: 4,
-                        minLines: 1,
-                        maxLength: 500,
-                        onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                          hintText: 'Escribe un mensaje…',
-                          counterText: '',
+                    if (booked == null)
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(
+                          key: const Key('chat-propose'),
+                          onPressed:
+                              _working ||
+                                  c.profile?.approved != true ||
+                                  c.profile?.published != true
+                              ? null
+                              : () async {
+                                  FocusScope.of(context).unfocus();
+                                  await Navigator.push(
+                                    context,
+                                    MaterialPageRoute<Appointment>(
+                                      builder: (_) => ProposalScreen(
+                                        controller: c,
+                                        request: _request,
+                                      ),
+                                    ),
+                                  );
+                                  if (mounted) {
+                                    _load(silent: true, forceScroll: true);
+                                  }
+                                },
+                          icon: const Icon(
+                            Icons.event_available_outlined,
+                            size: 19,
+                          ),
+                          label: Text(
+                            proposal == null
+                                ? 'Proponer horario'
+                                : 'Cambiar propuesta',
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: IconButton.filled(
-                        tooltip: 'Enviar mensaje',
-                        key: const Key('chat-send'),
-                        style: IconButton.styleFrom(
-                          backgroundColor: ClinicalColors.teal,
-                          minimumSize: const Size(48, 48),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const Key('chat-message'),
+                            controller: _message,
+                            enabled: !_working,
+                            maxLines: 4,
+                            minLines: 1,
+                            maxLength: 500,
+                            onChanged: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              hintText: 'Escribe un mensaje…',
+                              counterText: '',
+                            ),
+                          ),
                         ),
-                        onPressed: _working || _message.text.trim().isEmpty
-                            ? null
-                            : _send,
-                        icon: _working
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.send_outlined),
-                      ),
+                        const SizedBox(width: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: IconButton.filled(
+                            tooltip: 'Enviar mensaje',
+                            key: const Key('chat-send'),
+                            style: IconButton.styleFrom(
+                              backgroundColor: ClinicalColors.teal,
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: _working || _message.text.trim().isEmpty
+                                ? null
+                                : _send,
+                            icon: _working
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_outlined),
+                          ),
+                        ),
+                      ],
                     ),
                   ],
                 ),
