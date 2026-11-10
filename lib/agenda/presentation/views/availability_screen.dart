@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class AvailabilityScreen extends StatefulWidget {
   const AvailabilityScreen({super.key, required this.controller});

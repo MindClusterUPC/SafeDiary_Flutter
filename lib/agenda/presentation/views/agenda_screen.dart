@@ -1,15 +1,14 @@
-import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
-import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:flutter/material.dart';
 
-import 'package:safediary_clinical/app/clinical_controller.dart';
-import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
-import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
 import 'package:safediary_clinical/agenda/presentation/views/appointment_screen.dart';
 import 'package:safediary_clinical/agenda/presentation/views/availability_screen.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class AgendaScreen extends StatelessWidget {
   const AgendaScreen({super.key, required this.controller});
@@ -39,10 +38,14 @@ class AgendaScreen extends StatelessWidget {
         confirmed.where((a) => a.end.isAfter(DateTime.now())).firstOrNull ??
         upcoming.firstOrNull;
     return RefreshIndicator(
-      onRefresh: controller.refresh,
+      onRefresh: controller.agenda.refresh,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
         children: [
+          if (controller.agenda.error != null) ...[
+            Notice(controller.agenda.error!, error: true),
+            const SizedBox(height: 16),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

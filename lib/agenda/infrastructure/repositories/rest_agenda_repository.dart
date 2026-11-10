@@ -1,10 +1,8 @@
-import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
-
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/agenda/domain/repositories/agenda_repository.dart';
-import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 
 class RestAgendaRepository implements AgendaRepository {
   RestAgendaRepository(this.api);

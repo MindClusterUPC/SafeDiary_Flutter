@@ -1,12 +1,11 @@
-import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:flutter/material.dart';
 
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class ProposalScreen extends StatefulWidget {
   const ProposalScreen({

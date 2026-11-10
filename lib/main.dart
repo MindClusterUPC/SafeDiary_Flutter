@@ -3,12 +3,12 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/app/clinical_shell.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/infrastructure/repositories/professional_access_repository.dart';
 import 'package:safediary_clinical/shared/infrastructure/storage/session_store.dart';
-import 'package:safediary_clinical/shared/presentation/views/auth_screen.dart';
-import 'package:safediary_clinical/app/clinical_shell.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/auth_screen.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

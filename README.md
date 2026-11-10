@@ -97,12 +97,20 @@ compartidos o en el repositorio.
 
 ```text
 lib/
-  core/          HTTP autenticado, errores, límites de sesión y hora de Lima
-  domain/        modelos del contrato del backend
-  data/          repositorio REST y almacenamiento seguro de sesión
-  application/   estado profesional y coordinación de carga/sesión
-  presentation/  tema, componentes y pantallas
+  app/           composición de dependencias, sesión y navegación principal
+  agenda/        citas, disponibilidad, propuestas y atención
+  patients/      solicitudes de contacto y chat de coordinación
+  payments/      cuenta de cobros y onboarding Stripe Connect
+  shared/        identidad, perfil, HTTP, almacenamiento seguro y UI común
 ```
+
+Cada bounded context contiene `domain/models`, `domain/repositories`,
+`infrastructure/repositories` y `presentation/views` + `presentation/viewmodels`,
+siguiendo la organización del proyecto Android. Cada módulo conserva su estado,
+carga, errores y contrato de repositorio. `app` coordina la sesión y conecta los
+tres módulos; no almacena sus listas ni su estado de cobros.
+
+Ver [límites y comunicación entre módulos](docs/BOUNDED_CONTEXTS.md).
 
 El diseño sigue `SafeDiary_Doc/docs/30-chap-3.md` y los mockups profesionales
 M27–M31. Incluye el logo original y Roboto Flex; su licencia se conserva en

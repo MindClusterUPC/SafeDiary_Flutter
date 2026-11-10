@@ -1,18 +1,16 @@
-import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
-import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
-
 import 'dart:async';
 
 import 'package:flutter/material.dart';
 
-import 'package:safediary_clinical/app/clinical_controller.dart';
-import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
-import 'package:safediary_clinical/shared/presentation/components/components.dart';
-import 'package:safediary_clinical/agenda/presentation/views/proposal_screen.dart';
+import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
+import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
 import 'package:safediary_clinical/agenda/presentation/views/appointment_screen.dart';
+import 'package:safediary_clinical/agenda/presentation/views/proposal_screen.dart';
+import 'package:safediary_clinical/app/clinical_controller.dart';
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({

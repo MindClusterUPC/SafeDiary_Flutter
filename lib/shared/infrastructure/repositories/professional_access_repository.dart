@@ -1,15 +1,9 @@
-import 'package:safediary_clinical/payments/domain/models/payments_models.dart';
-import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
-import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
-import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 
 class ProfessionalAccessRepository {
   ProfessionalAccessRepository(this.api);
   final ApiClient api;
-  List<T> _list<T>(dynamic data, T Function(Json) parse) =>
-      (data as List).map((row) => parse(row as Json)).toList();
 
   Future<UserSession> authenticate(
     String email,

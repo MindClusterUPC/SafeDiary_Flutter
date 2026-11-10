@@ -2,10 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
-import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/views/profile_screen.dart';
 
 class PaymentsScreen extends StatefulWidget {

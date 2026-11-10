@@ -1,7 +1,7 @@
+import 'package:flutter/foundation.dart';
+
 import 'package:safediary_clinical/shared/application/account_scope.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
-
-import 'package:flutter/foundation.dart';
 
 /// Cancels publication of old-account responses and owns each context's status.
 abstract class SessionBoundViewModel extends ChangeNotifier {
@@ -28,8 +28,9 @@ abstract class SessionBoundViewModel extends ChangeNotifier {
     } on ApiException catch (e) {
       if (current() && e.status != 401) error = e.message;
     } catch (_) {
-      if (current())
+      if (current()) {
         error = 'No pudimos actualizar esta sección. Vuelve a intentarlo.';
+      }
     } finally {
       if (current()) {
         loading = false;

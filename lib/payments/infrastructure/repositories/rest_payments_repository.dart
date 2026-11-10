@@ -1,13 +1,11 @@
 import 'package:safediary_clinical/payments/domain/models/payments_models.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/payments/domain/repositories/payments_repository.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 
 class RestPaymentsRepository implements PaymentsRepository {
   RestPaymentsRepository(this.api);
   final ApiClient api;
-  List<T> _list<T>(dynamic data, T Function(Json) parse) =>
-      (data as List).map((row) => parse(row as Json)).toList();
 
   @override
   Future<ConnectedAccount?> connectedAccount(int account) async {

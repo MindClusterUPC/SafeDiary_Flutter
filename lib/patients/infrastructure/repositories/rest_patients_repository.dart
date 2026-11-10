@@ -1,6 +1,6 @@
 import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/patients/domain/repositories/patients_repository.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 
 class RestPatientsRepository implements PatientsRepository {

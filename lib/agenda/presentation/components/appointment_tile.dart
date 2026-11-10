@@ -1,9 +1,9 @@
+import 'package:flutter/material.dart';
+
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
-
-import 'package:flutter/material.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class AppointmentTile extends StatelessWidget {
   const AppointmentTile(this.appointment, {super.key, required this.onTap});

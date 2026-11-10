@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
-import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/presentation/theme.dart';
-import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
+import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key, required this.controller});
@@ -33,10 +33,14 @@ class _PatientsScreenState extends State<PatientsScreen> {
         )
         .toList();
     return RefreshIndicator(
-      onRefresh: c.refresh,
+      onRefresh: c.patients.refresh,
       child: ListView(
         padding: const EdgeInsets.fromLTRB(18, 20, 18, 24),
         children: [
+          if (c.patients.error != null) ...[
+            Notice(c.patients.error!, error: true),
+            const SizedBox(height: 16),
+          ],
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -104,8 +108,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
             ),
           ...filtered.map((request) {
             final upcoming =
-                c
-                    .agenda
+                c.agenda
                     .forContact(request.id)
                     .where((a) => a.confirmed && a.end.isAfter(DateTime.now()))
                     .toList()

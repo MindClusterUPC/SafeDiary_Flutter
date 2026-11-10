@@ -1,5 +1,4 @@
 import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 abstract interface class PatientsRepository {
   Future<List<ContactRequest>> contacts();

@@ -1,23 +1,18 @@
-import 'package:safediary_clinical/payments/infrastructure/repositories/rest_payments_repository.dart';
-import 'package:safediary_clinical/payments/presentation/viewmodels/payments_view_model.dart';
-import 'package:safediary_clinical/payments/domain/models/payments_models.dart';
-import 'package:safediary_clinical/patients/infrastructure/repositories/rest_patients_repository.dart';
-import 'package:safediary_clinical/patients/presentation/viewmodels/patients_view_model.dart';
-import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
-import 'package:safediary_clinical/shared/application/account_scope.dart';
-import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
-import 'package:safediary_clinical/agenda/presentation/viewmodels/agenda_view_model.dart';
-import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
-
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
+import 'package:safediary_clinical/agenda/presentation/viewmodels/agenda_view_model.dart';
+import 'package:safediary_clinical/patients/infrastructure/repositories/rest_patients_repository.dart';
+import 'package:safediary_clinical/patients/presentation/viewmodels/patients_view_model.dart';
+import 'package:safediary_clinical/payments/infrastructure/repositories/rest_payments_repository.dart';
+import 'package:safediary_clinical/payments/presentation/viewmodels/payments_view_model.dart';
+import 'package:safediary_clinical/shared/application/account_scope.dart';
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
-import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/infrastructure/repositories/professional_access_repository.dart';
 import 'package:safediary_clinical/shared/infrastructure/storage/session_store.dart';
-import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
 class ClinicalController extends ChangeNotifier {
   ClinicalController({required this.repository, required this.sessions}) {
@@ -172,7 +167,7 @@ class ClinicalController extends ChangeNotifier {
         patients.clear();
         agenda.clear();
       }
-      loadError = agenda.error ?? patients.error;
+      loadError = null;
       refreshedAt = DateTime.now();
     } on SessionChangedException {
       return;
