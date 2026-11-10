@@ -9,7 +9,7 @@ import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/agenda/presentation/views/appointment_screen.dart';
 import 'package:safediary_clinical/agenda/presentation/views/availability_screen.dart';
-import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
 
 class AgendaScreen extends StatelessWidget {
   const AgendaScreen({super.key, required this.controller});
@@ -205,7 +205,7 @@ class AgendaScreen extends StatelessWidget {
               ),
             ),
           ),
-          if (controller.pending.isNotEmpty) ...[
+          if (controller.patients.pending.isNotEmpty) ...[
             const SizedBox(height: 24),
             Row(
               children: [
@@ -215,11 +215,11 @@ class AgendaScreen extends StatelessWidget {
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                 ),
-                StatusBadge('${controller.pending.length} nuevas'),
+                StatusBadge('${controller.patients.pending.length} nuevas'),
               ],
             ),
             const SizedBox(height: 12),
-            ...controller.pending
+            ...controller.patients.pending
                 .take(3)
                 .map(
                   (request) => Padding(

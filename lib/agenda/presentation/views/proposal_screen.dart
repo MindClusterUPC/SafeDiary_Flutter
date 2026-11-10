@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:flutter/material.dart';
 

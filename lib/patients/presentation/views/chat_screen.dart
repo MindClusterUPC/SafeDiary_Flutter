@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/agenda/presentation/components/appointment_tile.dart';
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 
@@ -32,7 +33,8 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
   String? _error;
   Timer? _timer;
   ContactRequest get _request =>
-      widget.controller.contactById(widget.request.id) ?? widget.request;
+      widget.controller.patients.contactById(widget.request.id) ??
+      widget.request;
   @override
   void initState() {
     super.initState();
@@ -81,7 +83,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     _loading = true;
     if (!silent && mounted) setState(() => _error = null);
     try {
-      final messages = await widget.controller.repository.messages(
+      final messages = await widget.controller.patients.repository.messages(
         widget.request.id,
       );
       await widget.controller.refresh(silent: true);
@@ -109,7 +111,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (_working || _message.text.trim().isEmpty) return;
     setState(() => _working = true);
     try {
-      await widget.controller.repository.sendMessage(
+      await widget.controller.patients.repository.sendMessage(
         _request.id,
         _message.text,
       );
@@ -137,7 +139,10 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
     if (!mounted) return;
     setState(() => _working = true);
     try {
-      await widget.controller.repository.decideContact(_request.id, accept);
+      await widget.controller.patients.repository.decideContact(
+        _request.id,
+        accept,
+      );
       await _load();
     } catch (e) {
       if (mounted) showError(context, e);

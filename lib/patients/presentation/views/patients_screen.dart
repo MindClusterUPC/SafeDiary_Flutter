@@ -4,7 +4,7 @@ import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
-import 'package:safediary_clinical/shared/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key, required this.controller});
@@ -19,8 +19,8 @@ class _PatientsScreenState extends State<PatientsScreen> {
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final patients = c.contacts.map((r) => r.patientId).toSet();
-    final filtered = c.contacts
+    final patients = c.patients.contacts.map((r) => r.patientId).toSet();
+    final filtered = c.patients.contacts
         .where(
           (r) => switch (_filter) {
             1 => r.status == 'PENDING',
@@ -73,7 +73,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
                     label: Text(
                       [
                         'Activos',
-                        'Solicitudes (${c.pending.length})',
+                        'Solicitudes (${c.patients.pending.length})',
                         'Archivados',
                       ][index],
                     ),

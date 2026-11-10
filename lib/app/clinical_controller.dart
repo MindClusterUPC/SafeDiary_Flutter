@@ -1,3 +1,6 @@
+import 'package:safediary_clinical/patients/infrastructure/repositories/rest_patients_repository.dart';
+import 'package:safediary_clinical/patients/presentation/viewmodels/patients_view_model.dart';
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/shared/application/account_scope.dart';
 import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
 import 'package:safediary_clinical/agenda/presentation/viewmodels/agenda_view_model.dart';
@@ -20,6 +23,11 @@ class ClinicalController extends ChangeNotifier {
       scope: scope,
     );
     agenda.addListener(notifyListeners);
+    patients = PatientsViewModel(
+      repository: RestPatientsRepository(repository.api),
+      scope: scope,
+    );
+    patients.addListener(notifyListeners);
     repository.api.onUnauthorized = () {
       unawaited(signOut(reason: 'Tu sesión venció. Inicia sesión de nuevo.'));
     };
@@ -28,7 +36,7 @@ class ClinicalController extends ChangeNotifier {
   final SessionStore sessions;
   UserSession? user;
   ProfessionalProfile? profile;
-  List<ContactRequest> contacts = [];
+  late final PatientsViewModel patients;
   late final AgendaViewModel agenda;
   ConnectedAccount? account;
   bool restoring = true,
@@ -113,7 +121,7 @@ class ClinicalController extends ChangeNotifier {
     scope.bind(null);
     user = null;
     profile = null;
-    contacts = [];
+    patients.clear();
     agenda.clear();
     account = null;
     profileMissing = false;
@@ -151,17 +159,13 @@ class ClinicalController extends ChangeNotifier {
       profile = own;
       profileMissing = own == null;
       if (own != null) {
-        final results = await Future.wait<dynamic>([
-          repository.contacts(),
-          agenda.refresh(),
-        ]);
+        await Future.wait<void>([patients.refresh(), agenda.refresh()]);
         if (revision != sessionRevision) return;
-        contacts = results[0] as List<ContactRequest>;
       } else {
-        contacts = [];
+        patients.clear();
         agenda.clear();
       }
-      loadError = null;
+      loadError = agenda.error ?? patients.error;
       refreshedAt = DateTime.now();
     } on SessionChangedException {
       return;
@@ -200,19 +204,11 @@ class ClinicalController extends ChangeNotifier {
     }
   }
 
-  List<ContactRequest> get pending =>
-      contacts.where((r) => r.status == 'PENDING').toList();
-  ContactRequest? contactById(int id) {
-    for (final r in contacts) {
-      if (r.id == id) return r;
-    }
-    return null;
-  }
-
   @override
   void dispose() {
     _disposed = true;
     agenda.dispose();
+    patients.dispose();
     repository.api.onUnauthorized = null;
     repository.api.dispose();
     super.dispose();

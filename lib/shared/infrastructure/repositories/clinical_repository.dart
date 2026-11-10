@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
@@ -37,30 +38,6 @@ class ClinicalRepository {
       ProfessionalProfile.fromJson(
         await api.request('GET', '/api/v1/clinicians/me') as Json,
       );
-  Future<List<ContactRequest>> contacts() async => _list(
-    await api.request('GET', '/api/v1/contact-requests'),
-    ContactRequest.fromJson,
-  );
-  Future<List<CoordinationMessage>> messages(int contact) async => _list(
-    await api.request('GET', '/api/v1/contact-requests/$contact/messages'),
-    CoordinationMessage.fromJson,
-  );
-  Future<void> sendMessage(int contact, String body) async {
-    await api.request(
-      'POST',
-      '/api/v1/contact-requests/$contact/messages',
-      body: {'body': body.trim()},
-    );
-  }
-
-  Future<void> decideContact(int id, bool accept) async {
-    await api.request(
-      'PATCH',
-      '/api/v1/contact-requests/$id/decision',
-      body: {'accept': accept},
-    );
-  }
-
   Future<ProfessionalProfile> saveProfile(Json payload, {int? id}) async =>
       ProfessionalProfile.fromJson(
         await api.request(

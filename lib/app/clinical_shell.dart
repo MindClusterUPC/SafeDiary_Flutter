@@ -6,7 +6,7 @@ import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/agenda/presentation/views/agenda_screen.dart';
-import 'package:safediary_clinical/shared/presentation/views/patients_screen.dart';
+import 'package:safediary_clinical/patients/presentation/views/patients_screen.dart';
 import 'package:safediary_clinical/shared/presentation/views/payments_screen.dart';
 import 'package:safediary_clinical/shared/presentation/views/profile_screen.dart';
 

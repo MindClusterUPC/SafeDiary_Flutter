@@ -1,3 +1,4 @@
+import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/agenda/infrastructure/repositories/rest_agenda_repository.dart';
 
 import 'package:safediary_clinical/agenda/domain/models/agenda_models.dart';
@@ -119,12 +120,12 @@ void main() {
     controller.scope.bind(controller.user!.accountId);
     api.token = controller.user!.token;
     controller.profile = ProfessionalProfile.fromJson(profileJson);
-    controller.contacts = [ContactRequest.fromJson(contactJson)];
+    controller.patients.contacts = [ContactRequest.fromJson(contactJson)];
     await controller.refresh();
     await Future<void>.delayed(Duration.zero);
     expect(controller.user, isNull);
     expect(controller.profile, isNull);
-    expect(controller.contacts, isEmpty);
+    expect(controller.patients.contacts, isEmpty);
     expect(sessions.value, isNull);
     controller.dispose();
   });
