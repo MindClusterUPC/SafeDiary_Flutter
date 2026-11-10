@@ -22,7 +22,9 @@ class _PaymentsScreenState extends State<PaymentsScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _refresh();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) _refresh();
+    });
   }
 
   @override
@@ -37,14 +39,14 @@ class _PaymentsScreenState extends State<PaymentsScreen>
   }
 
   Future<void> _refresh() async {
-    await widget.controller.refreshAccount();
+    await widget.controller.payments.refresh();
     if (mounted) setState(() => _loading = false);
   }
 
   Future<void> _connect() async {
     setState(() => _working = true);
     try {
-      final result = await widget.controller.repository.connect(
+      final result = await widget.controller.payments.repository.connect(
         widget.controller.user!,
       );
       final uri = Uri.tryParse(result.url ?? '');
@@ -66,7 +68,7 @@ class _PaymentsScreenState extends State<PaymentsScreen>
   @override
   Widget build(BuildContext context) {
     final c = widget.controller;
-    final account = c.account;
+    final account = c.payments.account;
     final profile = c.profile;
     return RefreshIndicator(
       onRefresh: _refresh,
@@ -118,7 +120,7 @@ class _PaymentsScreenState extends State<PaymentsScreen>
                 Text(
                   _loading
                       ? 'Consultando…'
-                      : c.accountError != null
+                      : c.payments.error != null
                       ? 'Estado no disponible'
                       : account?.ready == true
                       ? 'Lista para recibir'
@@ -180,9 +182,9 @@ class _PaymentsScreenState extends State<PaymentsScreen>
               ],
             ),
           ),
-          if (c.accountError != null) ...[
+          if (c.payments.error != null) ...[
             const SizedBox(height: 16),
-            Notice(c.accountError!, error: true),
+            Notice(c.payments.error!, error: true),
             TextButton(
               onPressed: _refresh,
               child: const Text('Reintentar consulta'),

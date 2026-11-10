@@ -7,7 +7,7 @@ import 'package:safediary_clinical/shared/presentation/theme.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/agenda/presentation/views/agenda_screen.dart';
 import 'package:safediary_clinical/patients/presentation/views/patients_screen.dart';
-import 'package:safediary_clinical/shared/presentation/views/payments_screen.dart';
+import 'package:safediary_clinical/payments/presentation/views/payments_screen.dart';
 import 'package:safediary_clinical/shared/presentation/views/profile_screen.dart';
 
 class ClinicalShell extends StatefulWidget {
@@ -143,7 +143,7 @@ class _ClinicalShellState extends State<ClinicalShell>
         selectedIndex: _tab,
         onDestinationSelected: (index) {
           setState(() => _tab = index);
-          if (index == 2) unawaited(controller.refreshAccount());
+          if (index == 2) unawaited(controller.payments.refresh());
         },
         destinations: const [
           NavigationDestination(

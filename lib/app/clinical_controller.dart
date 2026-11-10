@@ -1,3 +1,6 @@
+import 'package:safediary_clinical/payments/infrastructure/repositories/rest_payments_repository.dart';
+import 'package:safediary_clinical/payments/presentation/viewmodels/payments_view_model.dart';
+import 'package:safediary_clinical/payments/domain/models/payments_models.dart';
 import 'package:safediary_clinical/patients/infrastructure/repositories/rest_patients_repository.dart';
 import 'package:safediary_clinical/patients/presentation/viewmodels/patients_view_model.dart';
 import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
@@ -12,7 +15,7 @@ import 'package:flutter/foundation.dart';
 
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/infrastructure/repositories/clinical_repository.dart';
+import 'package:safediary_clinical/shared/infrastructure/repositories/professional_access_repository.dart';
 import 'package:safediary_clinical/shared/infrastructure/storage/session_store.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
@@ -28,22 +31,27 @@ class ClinicalController extends ChangeNotifier {
       scope: scope,
     );
     patients.addListener(notifyListeners);
+    payments = PaymentsViewModel(
+      repository: RestPaymentsRepository(repository.api),
+      scope: scope,
+    );
+    payments.addListener(notifyListeners);
     repository.api.onUnauthorized = () {
       unawaited(signOut(reason: 'Tu sesión venció. Inicia sesión de nuevo.'));
     };
   }
-  final ClinicalRepository repository;
+  final ProfessionalAccessRepository repository;
   final SessionStore sessions;
   UserSession? user;
   ProfessionalProfile? profile;
   late final PatientsViewModel patients;
   late final AgendaViewModel agenda;
-  ConnectedAccount? account;
+  late final PaymentsViewModel payments;
   bool restoring = true,
       authenticating = false,
       loading = false,
       profileMissing = false;
-  String? authError, loadError, accountError;
+  String? authError, loadError;
   final scope = AccountScope();
   int get sessionRevision => scope.revision;
   DateTime? refreshedAt;
@@ -123,11 +131,10 @@ class ClinicalController extends ChangeNotifier {
     profile = null;
     patients.clear();
     agenda.clear();
-    account = null;
+    payments.clear();
     profileMissing = false;
     loading = false;
     loadError = null;
-    accountError = null;
     refreshedAt = null;
     authError = reason;
     authenticating = true;
@@ -183,32 +190,12 @@ class ClinicalController extends ChangeNotifier {
     }
   }
 
-  Future<void> refreshAccount() async {
-    final current = user;
-    final revision = sessionRevision;
-    if (current == null) return;
-    try {
-      final result = await repository.connectedAccount(current.accountId);
-      if (revision == sessionRevision) {
-        account = result;
-        accountError = null;
-        notifyListeners();
-      }
-    } on ApiException catch (e) {
-      if (revision == sessionRevision && e.status != 401) {
-        accountError = e.message;
-        notifyListeners();
-      }
-    } on SessionChangedException {
-      /* signed out */
-    }
-  }
-
   @override
   void dispose() {
     _disposed = true;
     agenda.dispose();
     patients.dispose();
+    payments.dispose();
     repository.api.onUnauthorized = null;
     repository.api.dispose();
     super.dispose();

@@ -8,7 +8,7 @@ import 'package:http/testing.dart';
 import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
-import 'package:safediary_clinical/shared/infrastructure/repositories/clinical_repository.dart';
+import 'package:safediary_clinical/shared/infrastructure/repositories/professional_access_repository.dart';
 import 'package:safediary_clinical/shared/infrastructure/storage/session_store.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 
@@ -113,7 +113,7 @@ ClinicalController fixtureController({bool signedIn = true}) {
     client: MockClient((r) async => fixtureResponse(r)),
   );
   final controller = ClinicalController(
-    repository: ClinicalRepository(api),
+    repository: ProfessionalAccessRepository(api),
     sessions: MemorySessions(),
   );
   controller.restoring = false;
