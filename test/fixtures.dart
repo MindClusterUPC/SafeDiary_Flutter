@@ -107,10 +107,18 @@ http.Response fixtureResponse(http.Request request) =>
       }),
       _ => jsonResponse({'code': 'NOT_FOUND'}, 404),
     };
-ClinicalController fixtureController({bool signedIn = true}) {
+ClinicalController fixtureController({
+  bool signedIn = true,
+  bool booked = true,
+}) {
   final api = ApiClient(
     baseUrl: 'http://localhost:8080',
-    client: MockClient((r) async => fixtureResponse(r)),
+    client: MockClient((r) async {
+      if (!booked && r.url.path == '/api/v1/schedule/agenda') {
+        return jsonResponse([]);
+      }
+      return fixtureResponse(r);
+    }),
   );
   final controller = ClinicalController(
     repository: ProfessionalAccessRepository(api),
@@ -123,7 +131,9 @@ ClinicalController fixtureController({bool signedIn = true}) {
     api.token = controller.user!.token;
     controller.profile = ProfessionalProfile.fromJson(profileJson);
     controller.patients.contacts = [ContactRequest.fromJson(contactJson)];
-    controller.agenda.appointments = [Appointment.fromJson(appointmentJson())];
+    controller.agenda.appointments = booked
+        ? [Appointment.fromJson(appointmentJson())]
+        : [];
   }
   return controller;
 }

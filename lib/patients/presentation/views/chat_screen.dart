@@ -329,11 +329,32 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ],
-                  if (_request.isOpen && booked == null) ...[
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: FilledButton.icon(
+                  if (!_request.isOpen)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 12),
+                      child: Notice(
+                        'Esta conversación está ${_request.status == 'REJECTED' ? 'rechazada' : 'cerrada'}.',
+                        icon: Icons.info_outline,
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            // Keep scheduling actions anchored to the composer while messages scroll.
+            if (_request.isOpen)
+              Container(
+                decoration: const BoxDecoration(
+                  color: ClinicalColors.background,
+                  border: Border(top: BorderSide(color: ClinicalColors.border)),
+                ),
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (booked == null) ...[
+                      FilledButton.icon(
+                        key: const Key('chat-propose'),
                         onPressed:
                             _working ||
                                 c.profile?.approved != true ||
@@ -360,67 +381,51 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
                               : 'Proponer otro horario',
                         ),
                       ),
-                    ),
-                  ],
-                  if (!_request.isOpen)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Notice(
-                        'Esta conversación está ${_request.status == 'REJECTED' ? 'rechazada' : 'cerrada'}.',
-                        icon: Icons.info_outline,
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            if (_request.isOpen)
-              Container(
-                decoration: const BoxDecoration(
-                  color: ClinicalColors.background,
-                  border: Border(top: BorderSide(color: ClinicalColors.border)),
-                ),
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  children: [
-                    Expanded(
-                      child: TextField(
-                        key: const Key('chat-message'),
-                        controller: _message,
-                        enabled: !_working,
-                        maxLines: 4,
-                        minLines: 1,
-                        maxLength: 500,
-                        onChanged: (_) => setState(() {}),
-                        decoration: const InputDecoration(
-                          hintText: 'Escribe un mensaje…',
-                          counterText: '',
+                      const SizedBox(height: 12),
+                    ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const Key('chat-message'),
+                            controller: _message,
+                            enabled: !_working,
+                            maxLines: 4,
+                            minLines: 1,
+                            maxLength: 500,
+                            onChanged: (_) => setState(() {}),
+                            decoration: const InputDecoration(
+                              hintText: 'Escribe un mensaje…',
+                              counterText: '',
+                            ),
+                          ),
                         ),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 3),
-                      child: IconButton.filled(
-                        tooltip: 'Enviar mensaje',
-                        key: const Key('chat-send'),
-                        style: IconButton.styleFrom(
-                          backgroundColor: ClinicalColors.teal,
-                          minimumSize: const Size(48, 48),
+                        const SizedBox(width: 10),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: 3),
+                          child: IconButton.filled(
+                            tooltip: 'Enviar mensaje',
+                            key: const Key('chat-send'),
+                            style: IconButton.styleFrom(
+                              backgroundColor: ClinicalColors.teal,
+                              minimumSize: const Size(48, 48),
+                            ),
+                            onPressed: _working || _message.text.trim().isEmpty
+                                ? null
+                                : _send,
+                            icon: _working
+                                ? const SizedBox.square(
+                                    dimension: 20,
+                                    child: CircularProgressIndicator(
+                                      strokeWidth: 2,
+                                      color: Colors.white,
+                                    ),
+                                  )
+                                : const Icon(Icons.send_outlined),
+                          ),
                         ),
-                        onPressed: _working || _message.text.trim().isEmpty
-                            ? null
-                            : _send,
-                        icon: _working
-                            ? const SizedBox.square(
-                                dimension: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: Colors.white,
-                                ),
-                              )
-                            : const Icon(Icons.send_outlined),
-                      ),
+                      ],
                     ),
                   ],
                 ),

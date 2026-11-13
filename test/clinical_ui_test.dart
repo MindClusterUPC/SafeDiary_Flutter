@@ -62,13 +62,13 @@ void main() {
     c.dispose();
   });
   testWidgets(
-    'coordination composer stays visible with keyboard and draft is preserved',
+    'proposal action stays docked above the composer with and without keyboard',
     (tester) async {
       tester.view.physicalSize = const Size(360, 800);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      final c = fixtureController();
+      final c = fixtureController(booked: false);
       await tester.pumpWidget(
         MaterialApp(
           theme: clinicalTheme(),
@@ -77,6 +77,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(find.text('Me gustaría coordinar una cita.'), findsOneWidget);
+      final propose = find.byKey(const Key('chat-propose'));
+      final message = find.byKey(const Key('chat-message'));
+      expect(propose.hitTestable(), findsOneWidget);
+      final initialAction = tester.getRect(propose);
+      final initialField = tester.getRect(message);
+      expect(initialField.top - initialAction.bottom, inInclusiveRange(12, 24));
+      await tester.drag(find.byType(ListView), const Offset(0, -200));
+      await tester.pumpAndSettle();
+      expect(tester.getRect(propose), initialAction);
       await tester.enterText(
         find.byKey(const Key('chat-message')),
         'Disponibilidad por la mañana',
@@ -87,6 +96,11 @@ void main() {
       await tester.pumpAndSettle();
       final field = tester.getRect(find.byKey(const Key('chat-message')));
       expect(field.bottom, lessThanOrEqualTo(500));
+      expect(propose.hitTestable(), findsOneWidget);
+      expect(
+        field.top - tester.getRect(propose).bottom,
+        inInclusiveRange(12, 24),
+      );
       expect(tester.takeException(), isNull);
       expect(find.text('Disponibilidad por la mañana'), findsOneWidget);
       expect(find.text('Actualizar conversación'), findsNothing);
