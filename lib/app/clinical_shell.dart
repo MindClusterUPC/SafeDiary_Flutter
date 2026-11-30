@@ -8,6 +8,7 @@ import 'package:safediary_clinical/patients/presentation/views/patients_screen.d
 import 'package:safediary_clinical/payments/presentation/views/payments_screen.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/onboarding_screen.dart';
 import 'package:safediary_clinical/shared/presentation/views/profile_screen.dart';
 
 class ClinicalShell extends StatefulWidget {
@@ -62,6 +63,13 @@ class _ClinicalShellState extends State<ClinicalShell>
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
+    final initialLoading =
+        controller.loading &&
+        controller.profile == null &&
+        controller.loadError == null;
+    if (!initialLoading && controller.shouldShowOnboarding) {
+      return PsychologistOnboardingScreen(controller: controller);
+    }
     final initials = controller.profile?.initials;
     return Scaffold(
       appBar: AppBar(

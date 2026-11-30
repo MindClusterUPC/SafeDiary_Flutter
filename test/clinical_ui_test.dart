@@ -1,9 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/testing.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
+import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/main.dart';
 import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+import 'package:safediary_clinical/shared/infrastructure/repositories/professional_access_repository.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 import 'fixtures.dart';
@@ -104,6 +108,130 @@ void main() {
       expect(tester.takeException(), isNull);
       expect(find.text('Disponibilidad por la mañana'), findsOneWidget);
       expect(find.text('Actualizar conversación'), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    },
+  );
+
+  testWidgets(
+    'prominent agenda availability CTA opens editor with quick presets',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final c = fixtureController();
+      await tester.pumpWidget(SafeDiaryClinicalApp(controller: c));
+      await tester.pumpAndSettle();
+
+      final cta = find.byKey(const Key('agenda-availability-cta'));
+      await tester.ensureVisible(cta);
+      expect(cta, findsOneWidget);
+      await tester.tap(cta);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Disponibilidad semanal'), findsOneWidget);
+      expect(find.byKey(const Key('availability-day-0')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('preset-lv-morning')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('5 franjas · 5 d'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    },
+  );
+
+  testWidgets(
+    'psychologist onboarding guides Steps 1-4 and opens credential info sheet',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      var created = false;
+      final api = ApiClient(
+        baseUrl: 'http://localhost:8080',
+        client: MockClient((r) async {
+          if (r.url.path == '/api/v1/clinicians' && r.method == 'POST') {
+            created = true;
+            return jsonResponse(profileJson, 201);
+          }
+          if (r.url.path == '/api/v1/clinicians/me') {
+            return created
+                ? jsonResponse(profileJson)
+                : jsonResponse({'code': 'NOT_FOUND'}, 404);
+          }
+          return fixtureResponse(r);
+        }),
+      );
+      final c = ClinicalController(
+        repository: ProfessionalAccessRepository(api),
+        sessions: MemorySessions(),
+      );
+      c.restoring = false;
+      c.user = fixtureSession();
+      c.scope.bind(c.user!.accountId);
+      api.token = c.user!.token;
+      c.profileMissing = true;
+
+      await tester.pumpWidget(SafeDiaryClinicalApp(controller: c));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Paso 1 de 4'), findsOneWidget);
+      expect(find.text('Presenta tu práctica'), findsOneWidget);
+
+      await tester.enterText(
+        find.byKey(const Key('onboarding-name')),
+        'Dra. Ana de prueba',
+      );
+      await tester.enterText(
+        find.byKey(const Key('onboarding-title')),
+        'Psicóloga Clínica',
+      );
+      await tester.enterText(
+        find.byKey(const Key('onboarding-bio')),
+        'Acompañamiento basado en evidencia.',
+      );
+      await tester.drag(find.byType(ListView), const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Ansiedad'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('onboarding-save-profile')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('Paso 2 de 4'), findsOneWidget);
+      expect(find.text('Valida tus credenciales'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding-info-document')));
+      await tester.pumpAndSettle();
+
+      expect(find.text('¿Cómo completar cada campo?'), findsOneWidget);
+      expect(
+        find.text('private://credenciales/cpsp-41892.pdf'),
+        findsWidgets,
+      );
+      expect(find.text('C.Ps.P. 41892'), findsOneWidget);
+      expect(find.text('Entendido'), findsOneWidget);
+
+      await tester.tap(find.text('Entendido'));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(const Key('onboarding-skip-verification')));
+      await tester.pumpAndSettle();
+      expect(find.text('Paso 3 de 4'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding-skip-availability')));
+      await tester.pumpAndSettle();
+      expect(find.text('Paso 4 de 4'), findsOneWidget);
+
+      await tester.tap(find.byKey(const Key('onboarding-finish')));
+      await tester.pumpAndSettle();
+      expect(find.text('Tu agenda, en calma'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
       await tester.pumpWidget(const SizedBox());
       c.dispose();
     },

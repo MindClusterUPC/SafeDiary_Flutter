@@ -4,6 +4,7 @@ import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
+import 'package:safediary_clinical/shared/presentation/components/credential_info_sheet.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -159,6 +160,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       builder: (_) => VerificationScreen(controller: c),
                     ),
                   ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              ClinicalCard(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                child: ListTile(
+                  key: const Key('reopen-onboarding'),
+                  leading: const Icon(
+                    Icons.auto_awesome_outlined,
+                    color: ClinicalColors.navy,
+                  ),
+                  title: const Text('Guía de configuración inicial'),
+                  subtitle: const Text(
+                    'Revisa perfil, credenciales, horarios y cobros paso a paso',
+                  ),
+                  trailing: const Icon(Icons.chevron_right),
+                  onTap: () {
+                    c.startOnboarding();
+                    Navigator.pop(context);
+                  },
                 ),
               ),
               const SizedBox(height: 18),
@@ -564,37 +585,63 @@ class _VerificationScreenState extends State<VerificationScreen> {
                   const SizedBox(height: 18),
                 ],
               ],
+              CredentialFieldLabel(
+                label: 'Número de colegiatura o licencia',
+                infoButtonKey: const Key('info-license'),
+                onInfoTap: () => showCredentialInfoSheet(
+                  context,
+                  highlighted: CredentialFieldTopic.license,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _license,
                 enabled: !locked && !_working,
                 maxLength: 120,
                 decoration: const InputDecoration(
-                  labelText: 'Número de colegiatura o licencia',
+                  hintText: 'Ej.: C.Ps.P. 41892',
                 ),
                 validator: (v) => v?.trim().isEmpty != false
                     ? 'Escribe tu número de licencia.'
                     : null,
               ),
               const SizedBox(height: 16),
+              CredentialFieldLabel(
+                label: 'Especialidad acreditada',
+                infoButtonKey: const Key('info-specialty'),
+                onInfoTap: () => showCredentialInfoSheet(
+                  context,
+                  highlighted: CredentialFieldTopic.specialty,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _specialty,
                 enabled: !locked && !_working,
                 maxLength: 100,
                 decoration: const InputDecoration(
-                  labelText: 'Especialidad acreditada',
+                  hintText: 'Ej.: Psicología Clínica y de la Salud',
                 ),
                 validator: (v) => v?.trim().isEmpty != false
                     ? 'Indica tu especialidad.'
                     : null,
               ),
               const SizedBox(height: 16),
+              CredentialFieldLabel(
+                label: 'Documento de respaldo',
+                infoButtonKey: const Key('info-document'),
+                onInfoTap: () => showCredentialInfoSheet(
+                  context,
+                  highlighted: CredentialFieldTopic.documentRef,
+                ),
+              ),
+              const SizedBox(height: 8),
               TextFormField(
                 controller: _document,
                 enabled: !locked && !_working,
                 maxLength: 512,
                 decoration: const InputDecoration(
-                  labelText: 'Referencia privada del documento',
-                  hintText: 'private://…',
+                  hintText: 'private://credenciales/…',
                 ),
                 validator: (v) =>
                     v?.trim().startsWith('private://') == true &&

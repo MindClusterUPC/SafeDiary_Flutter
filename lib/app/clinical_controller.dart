@@ -45,8 +45,30 @@ class ClinicalController extends ChangeNotifier {
   bool restoring = true,
       authenticating = false,
       loading = false,
-      profileMissing = false;
+      profileMissing = false,
+      onboardingActive = false;
+  bool _onboardingDismissed = false;
   String? authError, loadError;
+  bool get shouldShowOnboarding =>
+      user != null &&
+      (onboardingActive || (profileMissing && !_onboardingDismissed));
+
+  void startOnboarding() {
+    onboardingActive = true;
+    _onboardingDismissed = false;
+    notifyListeners();
+  }
+
+  void retainOnboarding() {
+    onboardingActive = true;
+    _onboardingDismissed = false;
+  }
+
+  void finishOnboarding() {
+    onboardingActive = false;
+    _onboardingDismissed = true;
+    notifyListeners();
+  }
   final scope = AccountScope();
   int get sessionRevision => scope.revision;
   DateTime? refreshedAt;
@@ -100,6 +122,10 @@ class ClinicalController extends ChangeNotifier {
       user = session;
       repository.api.token = session.token;
       scope.bind(user?.accountId);
+      if (register) {
+        onboardingActive = true;
+        _onboardingDismissed = false;
+      }
       authenticating = false;
       notifyListeners();
       await refresh();
@@ -128,6 +154,8 @@ class ClinicalController extends ChangeNotifier {
     agenda.clear();
     payments.clear();
     profileMissing = false;
+    onboardingActive = false;
+    _onboardingDismissed = false;
     loading = false;
     loadError = null;
     refreshedAt = null;
