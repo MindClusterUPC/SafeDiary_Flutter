@@ -290,4 +290,42 @@ void main() {
       c.dispose();
     },
   );
+
+  testWidgets(
+    'psychologist opens authorized AI profile and shared diary notes from patients tab',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final c = fixtureController();
+      await tester.pumpWidget(SafeDiaryClinicalApp(controller: c));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Pacientes').last);
+      await tester.pumpAndSettle();
+
+      final ctxBtn = find.byKey(const Key('patient-context-20'));
+      await tester.drag(find.byType(ListView).last, const Offset(0, -260));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(ctxBtn);
+      await tester.tap(ctxBtn);
+      await tester.pumpAndSettle();
+
+      expect(find.text('Contexto · Paciente #20'), findsOneWidget);
+      expect(find.text('Perfil vivo observado por Diarito'), findsOneWidget);
+      expect(
+        find.text('Paciente constante que tiende a sobreexigirse antes de entregas.'),
+        findsOneWidget,
+      );
+
+      await tester.tap(find.text('Notas del diario'));
+      await tester.pumpAndSettle();
+      expect(find.text('Caminata nocturna'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    },
+  );
 }

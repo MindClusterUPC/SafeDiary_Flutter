@@ -105,6 +105,27 @@ http.Response fixtureResponse(http.Request request) =>
         'specialty': 'Ansiedad',
         'documentRef': 'private://demo/license',
       }),
+      '/api/v1/patients/20/authorized-context' => jsonResponse({
+        'patientAccountId': 20,
+        'consentRef': '91',
+        'authorizedScopes': ['AI_CLINICAL_SUMMARIES', 'DIARY_ENTRIES'],
+        'aiProfile': {
+          'narrative':
+              'Paciente constante que tiende a sobreexigirse antes de entregas.',
+          'recurringPatterns': ['Cansancio los domingos', 'Sustentación de tesis'],
+          'dominantEmotions': ['ANTICIPATION', 'TRUST'],
+          'updatedAt': DateTime.now().toUtc().toIso8601String(),
+        },
+        'weeklySummary': null,
+        'diaryEntries': [
+          {
+            'id': 5,
+            'title': 'Caminata nocturna',
+            'content': 'Hoy logré descansar mejor después de ordenar mis pendientes.',
+            'entryDate': '2026-11-29T20:15:00Z',
+          },
+        ],
+      }),
       _ => jsonResponse({'code': 'NOT_FOUND'}, 404),
     };
 ClinicalController fixtureController({

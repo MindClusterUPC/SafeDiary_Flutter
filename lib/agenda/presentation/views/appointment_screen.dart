@@ -9,6 +9,7 @@ import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/authorized_context_screen.dart';
 
 class AppointmentScreen extends StatefulWidget {
   const AppointmentScreen({
@@ -290,12 +291,13 @@ class _AppointmentScreenState extends State<AppointmentScreen>
           if (['CONFIRMED', 'COMPLETED'].contains(a.status)) ...[
             const SizedBox(height: 14),
             OutlinedButton.icon(
+              key: const Key('appointment-authorized-context'),
               onPressed: () => Navigator.push(
                 context,
                 MaterialPageRoute<void>(
-                  builder: (_) => AuthorizedSummaryScreen(
+                  builder: (_) => AuthorizedClinicalContextScreen(
                     controller: widget.controller,
-                    appointment: a,
+                    patientId: a.patientId,
                   ),
                 ),
               ),
