@@ -32,7 +32,9 @@ class _ClinicalShellState extends State<ClinicalShell>
   void _startUpdates() {
     _timer?.cancel();
     _timer = Timer.periodic(const Duration(seconds: 15), (_) {
-      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+      if (mounted &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          !widget.controller.shouldShowOnboarding) {
         unawaited(widget.controller.refresh(silent: true));
       }
     });
@@ -41,7 +43,9 @@ class _ClinicalShellState extends State<ClinicalShell>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
-      unawaited(widget.controller.refresh(silent: true));
+      if (!widget.controller.shouldShowOnboarding) {
+        unawaited(widget.controller.refresh(silent: true));
+      }
       _startUpdates();
     } else {
       _timer?.cancel();
@@ -63,11 +67,7 @@ class _ClinicalShellState extends State<ClinicalShell>
   @override
   Widget build(BuildContext context) {
     final controller = widget.controller;
-    final initialLoading =
-        controller.loading &&
-        controller.profile == null &&
-        controller.loadError == null;
-    if (!initialLoading && controller.shouldShowOnboarding) {
+    if (controller.shouldShowOnboarding && !controller.isInitialLoading) {
       return PsychologistOnboardingScreen(controller: controller);
     }
     final initials = controller.profile?.initials;
@@ -98,10 +98,7 @@ class _ClinicalShellState extends State<ClinicalShell>
         ],
       ),
       body: SafeArea(
-        child:
-            controller.loading &&
-                controller.profile == null &&
-                controller.loadError == null
+        child: controller.isInitialLoading
             ? const Center(child: CircularProgressIndicator())
             : controller.profileMissing
             ? Padding(

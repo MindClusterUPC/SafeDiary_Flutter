@@ -236,4 +236,58 @@ void main() {
       c.dispose();
     },
   );
+
+  testWidgets(
+    'onboarding keeps entered state across background timers and silent refresh',
+    (tester) async {
+      tester.view.physicalSize = const Size(360, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+
+      var refreshCalls = 0;
+      final api = ApiClient(
+        baseUrl: 'http://localhost:8080',
+        client: MockClient((r) async {
+          if (r.url.path == '/api/v1/clinicians/me') {
+            refreshCalls++;
+            return jsonResponse({'code': 'NOT_FOUND'}, 404);
+          }
+          return fixtureResponse(r);
+        }),
+      );
+      final c = ClinicalController(
+        repository: ProfessionalAccessRepository(api),
+        sessions: MemorySessions(),
+      );
+      c.restoring = false;
+      c.user = fixtureSession();
+      c.scope.bind(c.user!.accountId);
+      api.token = c.user!.token;
+      c.profileMissing = true;
+
+      await tester.pumpWidget(SafeDiaryClinicalApp(controller: c));
+      await tester.pumpAndSettle();
+
+      await tester.enterText(
+        find.byKey(const Key('onboarding-name')),
+        'Dra. Valeria Persistente',
+      );
+      await tester.pump();
+
+      // Advance past multiple 15s polling windows and force an explicit silent refresh.
+      await tester.pump(const Duration(seconds: 16));
+      await tester.pump(const Duration(seconds: 16));
+      await c.refresh(silent: true);
+      await tester.pumpAndSettle();
+
+      expect(refreshCalls, 1);
+      expect(find.text('Paso 1 de 4'), findsOneWidget);
+      expect(find.text('Dra. Valeria Persistente'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await tester.pumpWidget(const SizedBox());
+      c.dispose();
+    },
+  );
 }

@@ -46,12 +46,19 @@ class ClinicalController extends ChangeNotifier {
       authenticating = false,
       loading = false,
       profileMissing = false,
-      onboardingActive = false;
+      onboardingActive = false,
+      hasLoadedOnce = false;
   bool _onboardingDismissed = false;
   String? authError, loadError;
   bool get shouldShowOnboarding =>
       user != null &&
       (onboardingActive || (profileMissing && !_onboardingDismissed));
+  bool get isInitialLoading =>
+      loading &&
+      !hasLoadedOnce &&
+      !onboardingActive &&
+      !profileMissing &&
+      loadError == null;
 
   void startOnboarding() {
     onboardingActive = true;
@@ -156,6 +163,7 @@ class ClinicalController extends ChangeNotifier {
     profileMissing = false;
     onboardingActive = false;
     _onboardingDismissed = false;
+    hasLoadedOnce = false;
     loading = false;
     loadError = null;
     refreshedAt = null;
@@ -207,6 +215,7 @@ class ClinicalController extends ChangeNotifier {
       }
     } finally {
       if (revision == sessionRevision) {
+        hasLoadedOnce = true;
         loading = false;
         notifyListeners();
       }
