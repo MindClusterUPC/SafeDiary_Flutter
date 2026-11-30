@@ -66,4 +66,10 @@ class ProfessionalAccessRepository {
       body: payload,
     );
   }
+
+  Future<AuthorizedPatientContext> authorizedPatientContext(int patientId) async =>
+      AuthorizedPatientContext.fromJson(
+        await api.request('GET', '/api/v1/patients/$patientId/authorized-context')
+            as Json,
+      );
 }

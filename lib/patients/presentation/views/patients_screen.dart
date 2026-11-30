@@ -5,6 +5,7 @@ import 'package:safediary_clinical/patients/presentation/views/chat_screen.dart'
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/authorized_context_screen.dart';
 
 class PatientsScreen extends StatefulWidget {
   const PatientsScreen({super.key, required this.controller});
@@ -206,6 +207,24 @@ class _PatientsScreenState extends State<PatientsScreen> {
                         ),
                       ),
                     ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: OutlinedButton.icon(
+                        key: Key('patient-context-${request.patientId}'),
+                        onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute<void>(
+                            builder: (_) => AuthorizedClinicalContextScreen(
+                              controller: c,
+                              patientId: request.patientId,
+                            ),
+                          ),
+                        ),
+                        icon: const Icon(Icons.psychology_outlined, size: 18),
+                        label: const Text('Perfil IA y diario'),
+                      ),
+                    ),
                   ],
                 ),
               ),
@@ -213,7 +232,7 @@ class _PatientsScreenState extends State<PatientsScreen> {
           }),
           const SizedBox(height: 12),
           const Notice(
-            'Este espacio es para coordinar la atención. El chat no da acceso al diario ni a información clínica no autorizada.',
+            'Este espacio es para coordinar la atención. El perfil IA y las notas normales del diario solo se abren si el paciente otorgó permiso.',
           ),
         ],
       ),

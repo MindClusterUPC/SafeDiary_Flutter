@@ -11,6 +11,7 @@ import 'package:safediary_clinical/patients/domain/models/patients_models.dart';
 import 'package:safediary_clinical/shared/domain/services/agenda_time.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
+import 'package:safediary_clinical/shared/presentation/views/authorized_context_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   const ChatScreen({
@@ -172,6 +173,22 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             ),
           ],
         ),
+        actions: [
+          IconButton(
+            key: const Key('chat-clinical-context'),
+            tooltip: 'Ver perfil IA y diario compartido',
+            onPressed: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => AuthorizedClinicalContextScreen(
+                  controller: widget.controller,
+                  patientId: _request.patientId,
+                ),
+              ),
+            ),
+            icon: const Icon(Icons.psychology_outlined),
+          ),
+        ],
       ),
       body: SafeArea(
         child: Column(
@@ -179,7 +196,7 @@ class _ChatScreenState extends State<ChatScreen> with WidgetsBindingObserver {
             const Padding(
               padding: EdgeInsets.fromLTRB(16, 8, 16, 12),
               child: Notice(
-                'Solo tú y el paciente ven esta conversación. Su diario sigue privado.',
+                'Solo tú y el paciente ven esta conversación. Puedes abrir su perfil IA y diario arriba si te dio permiso.',
               ),
             ),
             if (_loading && _messages.isEmpty)

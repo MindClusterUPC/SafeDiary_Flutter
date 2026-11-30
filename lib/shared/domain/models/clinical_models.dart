@@ -112,3 +112,109 @@ class Verification {
     j['rejectionReason'] as String?,
   );
 }
+
+class AiPersonalityProfile {
+  const AiPersonalityProfile({
+    required this.narrative,
+    required this.recurringPatterns,
+    required this.dominantEmotions,
+    this.updatedAt,
+  });
+
+  final String narrative;
+  final List<String> recurringPatterns;
+  final List<String> dominantEmotions;
+  final DateTime? updatedAt;
+
+  factory AiPersonalityProfile.fromJson(Json j) => AiPersonalityProfile(
+    narrative: j['narrative'] as String? ?? '',
+    recurringPatterns: List<String>.from(
+      j['recurringPatterns'] as List? ?? const [],
+    ),
+    dominantEmotions: List<String>.from(
+      j['dominantEmotions'] as List? ?? const [],
+    ),
+    updatedAt: asDate(j['updatedAt']),
+  );
+}
+
+class WeeklySummarySnapshot {
+  const WeeklySummarySnapshot({
+    required this.from,
+    required this.to,
+    required this.emotions,
+    required this.triggers,
+    required this.narrative,
+    required this.highlights,
+  });
+
+  final String from, to, narrative;
+  final List<String> emotions, triggers, highlights;
+
+  factory WeeklySummarySnapshot.fromJson(Json j) => WeeklySummarySnapshot(
+    from: j['periodStart'] as String? ?? '',
+    to: j['periodEnd'] as String? ?? '',
+    emotions: List<String>.from(j['dominantEmotions'] as List? ?? const []),
+    triggers: List<String>.from(j['keyTriggers'] as List? ?? const []),
+    narrative: j['synthesisNarrative'] as String? ?? '',
+    highlights: List<String>.from(j['highlights'] as List? ?? const []),
+  );
+}
+
+class SharedDiaryNote {
+  const SharedDiaryNote({
+    required this.id,
+    required this.title,
+    required this.content,
+    this.entryDate,
+  });
+
+  final int id;
+  final String title, content;
+  final DateTime? entryDate;
+
+  factory SharedDiaryNote.fromJson(Json j) => SharedDiaryNote(
+    id: asInt(j['id']),
+    title: j['title'] as String? ?? 'Sin título',
+    content: j['content'] as String? ?? '',
+    entryDate: asDate(j['entryDate']),
+  );
+}
+
+class AuthorizedPatientContext {
+  const AuthorizedPatientContext({
+    required this.patientAccountId,
+    required this.consentRef,
+    required this.authorizedScopes,
+    this.aiProfile,
+    this.weeklySummary,
+    this.diaryEntries = const [],
+  });
+
+  final int patientAccountId;
+  final String consentRef;
+  final List<String> authorizedScopes;
+  final AiPersonalityProfile? aiProfile;
+  final WeeklySummarySnapshot? weeklySummary;
+  final List<SharedDiaryNote> diaryEntries;
+
+  bool get hasAiAccess => authorizedScopes.contains('AI_CLINICAL_SUMMARIES');
+  bool get hasDiaryAccess => authorizedScopes.contains('DIARY_ENTRIES');
+
+  factory AuthorizedPatientContext.fromJson(Json j) => AuthorizedPatientContext(
+    patientAccountId: asInt(j['patientAccountId']),
+    consentRef: j['consentRef'] as String? ?? '',
+    authorizedScopes: List<String>.from(
+      j['authorizedScopes'] as List? ?? const [],
+    ),
+    aiProfile: j['aiProfile'] == null
+        ? null
+        : AiPersonalityProfile.fromJson(j['aiProfile'] as Json),
+    weeklySummary: j['weeklySummary'] == null
+        ? null
+        : WeeklySummarySnapshot.fromJson(j['weeklySummary'] as Json),
+    diaryEntries: (j['diaryEntries'] as List? ?? const [])
+        .map((row) => SharedDiaryNote.fromJson(row as Json))
+        .toList(),
+  );
+}
