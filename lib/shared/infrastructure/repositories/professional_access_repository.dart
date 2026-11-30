@@ -1,0 +1,75 @@
+import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
+import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart';
+
+class ProfessionalAccessRepository {
+  ProfessionalAccessRepository(this.api);
+  final ApiClient api;
+
+  Future<UserSession> authenticate(
+    String email,
+    String password, {
+    bool register = false,
+  }) async {
+    final result = await api.request(
+      'POST',
+      '/api/v1/authentication/${register ? 'sign-up' : 'sign-in'}',
+      authenticated: false,
+      body: {
+        'email': email.trim(),
+        'password': password,
+        if (register) 'role': 'PSYCHOLOGIST',
+      },
+    );
+    if ((result as Json)['role'] != 'PSYCHOLOGIST') {
+      throw const ApiException(
+        403,
+        'Esta aplicación es para psicólogos. Usa la app de pacientes para esa cuenta.',
+      );
+    }
+    return UserSession.fromJson(result);
+  }
+
+  Future<ProfessionalProfile> ownProfile() async =>
+      ProfessionalProfile.fromJson(
+        await api.request('GET', '/api/v1/clinicians/me') as Json,
+      );
+  Future<ProfessionalProfile> saveProfile(Json payload, {int? id}) async =>
+      ProfessionalProfile.fromJson(
+        await api.request(
+          id == null ? 'POST' : 'PUT',
+          id == null ? '/api/v1/clinicians' : '/api/v1/clinicians/$id',
+          body: payload,
+        ) as Json,
+      );
+  Future<void> publish(int id, bool publish) async {
+    await api.request(
+      publish ? 'POST' : 'DELETE',
+      '/api/v1/clinicians/$id/publication',
+    );
+  }
+
+  Future<Verification?> verification(int id) async {
+    try {
+      return Verification.fromJson(
+        await api.request('GET', '/api/v1/clinicians/$id/verification') as Json,
+      );
+    } on ApiException catch (e) {
+      if (e.status == 404) return null;
+      rethrow;
+    }
+  }
+
+  Future<void> requestVerification(int id, Json payload) async {
+    await api.request(
+      'POST',
+      '/api/v1/clinicians/$id/verification-requests',
+      body: payload,
+    );
+  }
+
+  Future<AuthorizedPatientContext> authorizedPatientContext(int patientId) async =>
+      AuthorizedPatientContext.fromJson(
+        await api.request('GET', '/api/v1/patients/$patientId/authorized-context')
+            as Json,
+      );
+}
