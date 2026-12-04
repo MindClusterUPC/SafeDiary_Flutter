@@ -225,7 +225,7 @@ class _ProposalScreenState extends State<ProposalScreen> {
                                 const SizedBox(height: 5),
                                 Text(
                                   selected
-                                      ? 'Seleccionado ✓'
+                                      ? 'Seleccionado'
                                       : statusLabel(slot.availability),
                                   style: TextStyle(
                                     fontSize: 11,

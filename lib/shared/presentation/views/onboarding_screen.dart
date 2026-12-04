@@ -583,7 +583,7 @@ class _PsychologistOnboardingScreenState
     padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
     children: [
       const ClinicalHeading(
-        '¡Todo casi listo!',
+        'Resumen inicial',
         'Revisa tu progreso inicial y conecta Stripe cuando desees recibir pagos.',
         eyebrow: 'COBROS Y RESUMEN',
       ),

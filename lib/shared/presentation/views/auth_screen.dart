@@ -58,7 +58,7 @@ class _AuthScreenState extends State<AuthScreen> {
                   ),
                   const SizedBox(height: 18),
                   Text(
-                    'Tu espacio para acompañar',
+                    'Tu espacio clínico profesional',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.headlineMedium,
                   ),
@@ -105,7 +105,7 @@ class _AuthScreenState extends State<AuthScreen> {
                         Text(
                           _register
                               ? 'Crea tu cuenta profesional'
-                              : 'Qué bueno tenerte aquí',
+                              : 'Bienvenido de vuelta',
                           style: Theme.of(context).textTheme.titleLarge,
                         ),
                         const SizedBox(height: 6),
