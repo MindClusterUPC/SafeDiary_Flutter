@@ -185,54 +185,57 @@ class _ProposalScreenState extends State<ProposalScreen> {
                   return SizedBox(
                     width:
                         (constraints.maxWidth - 10 * (columns - 1)) / columns,
-                    child: Material(
-                      color: selected
-                          ? ClinicalColors.teal
-                          : slot.free
-                          ? Colors.white
-                          : ClinicalColors.soft,
-                      borderRadius: BorderRadius.circular(14),
-                      child: InkWell(
+                    child: Semantics(
+                      selected: selected,
+                      child: Material(
+                        color: selected
+                            ? ClinicalColors.teal
+                            : slot.free
+                            ? Colors.white
+                            : ClinicalColors.soft,
                         borderRadius: BorderRadius.circular(14),
-                        onTap: slot.free && !_working
-                            ? () => setState(() => _selected = slot)
-                            : null,
-                        child: Container(
-                          padding: const EdgeInsets.all(13),
-                          decoration: BoxDecoration(
-                            border: Border.all(
-                              color: selected
-                                  ? ClinicalColors.teal
-                                  : ClinicalColors.border,
+                        child: InkWell(
+                          borderRadius: BorderRadius.circular(14),
+                          onTap: slot.free && !_working
+                              ? () => setState(() => _selected = slot)
+                              : null,
+                          child: Container(
+                            padding: const EdgeInsets.all(13),
+                            decoration: BoxDecoration(
+                              border: Border.all(
+                                color: selected
+                                    ? ClinicalColors.teal
+                                    : ClinicalColors.border,
+                              ),
+                              borderRadius: BorderRadius.circular(14),
                             ),
-                            borderRadius: BorderRadius.circular(14),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                hourLabel(slot.start),
-                                style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.w700,
-                                  color: selected
-                                      ? Colors.white
-                                      : ClinicalColors.navy,
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  hourLabel(slot.start),
+                                  style: TextStyle(
+                                    fontSize: 17,
+                                    fontWeight: FontWeight.w700,
+                                    color: selected
+                                        ? Colors.white
+                                        : ClinicalColors.navy,
+                                  ),
                                 ),
-                              ),
-                              const SizedBox(height: 5),
-                              Text(
-                                selected
-                                    ? 'Seleccionado ✓'
-                                    : statusLabel(slot.availability),
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  color: selected
-                                      ? Colors.white
-                                      : ClinicalColors.secondary,
+                                const SizedBox(height: 5),
+                                Text(
+                                  selected
+                                      ? 'Seleccionado ✓'
+                                      : statusLabel(slot.availability),
+                                  style: TextStyle(
+                                    fontSize: 11,
+                                    color: selected
+                                        ? Colors.white
+                                        : ClinicalColors.secondary,
+                                  ),
                                 ),
-                              ),
-                            ],
+                              ],
+                            ),
                           ),
                         ),
                       ),
