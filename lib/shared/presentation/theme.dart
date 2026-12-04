@@ -3,13 +3,13 @@ import 'package:flutter/material.dart';
 abstract final class ClinicalColors {
   static const background = Color(0xFFF9F9FF),
       navy = Color(0xFF01284B),
-      teal = Color(0xFF006B5F),
+      teal = Color(0xFF005E53),
       mint = Color(0xFFDFF5EF),
       soft = Color(0xFFF0F3FF),
       blue = Color(0xFFE3ECFF),
       text = Color(0xFF0D2142),
       secondary = Color(0xFF64748B),
-      border = Color(0xFFE3E8F0),
+      border = Color(0xFFDCE3EE),
       error = Color(0xFFC92327),
       amber = Color(0xFF8A5A10),
       amberBg = Color(0xFFFFF3D7);
