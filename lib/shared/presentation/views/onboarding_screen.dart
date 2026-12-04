@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import 'package:safediary_clinical/app/clinical_controller.dart';
 import 'package:safediary_clinical/shared/domain/models/clinical_models.dart';
@@ -9,6 +8,7 @@ import 'package:safediary_clinical/shared/infrastructure/network/api_client.dart
 import 'package:safediary_clinical/shared/presentation/components/availability_editor.dart';
 import 'package:safediary_clinical/shared/presentation/components/components.dart';
 import 'package:safediary_clinical/shared/presentation/components/credential_info_sheet.dart';
+import 'package:safediary_clinical/shared/presentation/components/stripe_connect_webview_dialog.dart';
 import 'package:safediary_clinical/shared/presentation/theme.dart';
 
 /// Guided 4-step wizard to configure a psychologist account end-to-end.
@@ -196,15 +196,32 @@ class _PsychologistOnboardingScreenState
     if (user == null) return;
     setState(() => _working = true);
     try {
-      final result = await widget.controller.payments.repository.connect(user);
-      final uri = Uri.tryParse(result.url ?? '');
-      if (uri == null ||
-          uri.scheme != 'https' ||
-          !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      final result = await widget.controller.payments.startOnboarding(user);
+      if (!mounted || result == null) return;
+      final url = result.url?.trim() ?? '';
+      final uri = Uri.tryParse(url);
+      if (uri == null || uri.scheme != 'https') {
         throw const ApiException(
           0,
           'No se pudo abrir la configuración de cobros. Inténtalo de nuevo.',
         );
+      }
+      final dialogResult = await showStripeConnectDialog(
+        context,
+        onboardingUrl: url,
+      );
+      if (!mounted) return;
+      if (dialogResult.outcome == StripeConnectOutcome.failed) {
+        showError(
+          context,
+          ApiException(
+            0,
+            dialogResult.errorMessage ??
+                'No se pudo cargar Stripe Connect. Inténtalo de nuevo.',
+          ),
+        );
+      } else {
+        await widget.controller.payments.refresh();
       }
     } catch (e) {
       if (mounted) showError(context, e);

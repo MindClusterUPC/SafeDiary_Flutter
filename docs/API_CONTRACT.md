@@ -46,7 +46,11 @@ si el envío falla. Las respuestas de una sesión anterior se descartan.
 - Solo existe una tarifa vigente por ficha, con duración y moneda. No se inventan
   paquetes de tres tarifas como los del mockup exploratorio.
 - No hay endpoints de saldo, historial de ingresos ni solicitudes de retiro del
-  profesional. La pantalla no muestra montos inventados. Stripe Connect requiere
+  profesional. La pantalla muestra únicamente el resumen de importes de citas
+  visibles de la agenda (`CONFIRMED` y `HELD`), sin inventar balances ni
+  retiros. El onboarding de Stripe Connect se ejecuta dentro de un WebView
+  embebido que intercepta `/api/v1/payments/connect/return` y
+  `/api/v1/payments/connect/refresh` y refresca el estado al finalizar; requiere
   que las credenciales correspondientes estén configuradas en el backend.
 - Las credenciales se envían como referencia `private://`; el backend no ofrece
   subida de documentos. La aprobación solo corresponde al personal autorizado.
